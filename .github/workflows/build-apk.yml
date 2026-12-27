@@ -37,8 +37,8 @@ jobs:
             SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
             SDKMGR="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           fi
-          yes | "$SDKMGR" --licenses > /dev/null || true
-          "$SDKMGR" "platforms;android-37" "build-tools;36.0.0"
+          yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-37.0" "build-tools;36.0.0"
 
       - name: Install dependencies
         run: flutter pub get
