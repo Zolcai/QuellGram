@@ -2,6 +2,20 @@
 
 Quiet Gram is a fully offline Android productivity app built with Flutter. All data stays on the device with no accounts, ads, analytics, cloud sync, or AI features.
 
+## Screenshots
+
+| Loading | Tutorial | To-Do List |
+| :---: | :---: | :---: |
+| ![Loading screen](docs/screenshots/01_splash.png) | ![First-time tutorial](docs/screenshots/02_tutorial.png) | ![To-Do List](docs/screenshots/03_todo.png) |
+
+| Notes | Pomodoro | Monthly Progress |
+| :---: | :---: | :---: |
+| ![Notes](docs/screenshots/05_notes.png) | ![Pomodoro](docs/screenshots/06_pomodoro.png) | ![Monthly Progress](docs/screenshots/07_progress.png) |
+
+### Monthly Habit Tracker (Landscape)
+
+![Monthly Habit Tracker](docs/screenshots/04_tracker.png)
+
 ## Features
 
 - **To-Do List**: Daily habits and tasks with optional scheduled times (sorted chronologically), repeat schedules (daily, MO-FR, weekly MO-SU, monthly, once), searchable Material Design Icons picker, per-item colour wheel, date strip, search, filter, calendar jump, and one-tap Mark all done.
