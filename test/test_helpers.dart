@@ -27,6 +27,7 @@ Widget wrapWithApp(AppState state, Widget child, {bool isDark = true}) {
   return ChangeNotifierProvider<AppState>.value(
     value: state,
     child: MaterialApp(
+      debugShowCheckedModeBanner: false,
       theme: GroveTheme.buildTheme(isDark: isDark),
       home: child,
     ),

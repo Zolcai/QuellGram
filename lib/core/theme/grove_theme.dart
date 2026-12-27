@@ -118,6 +118,7 @@ class GroveTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
+          fontFamily: 'Roboto',
           color: text,
           fontSize: 22,
           fontWeight: FontWeight.w700,

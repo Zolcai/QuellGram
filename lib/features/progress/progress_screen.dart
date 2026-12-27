@@ -201,7 +201,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
                         interval: 5,
                         getTitlesWidget: (v, _) {
                           final d = v.toInt() + 1;
-                          if (d != 1 && d % 5 != 0 && d != daysCount) {
+                          if (d != 1 &&
+                              (d % 5 != 0 || d == daysCount - 1) &&
+                              d != daysCount) {
                             return const SizedBox.shrink();
                           }
                           return Text(

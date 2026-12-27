@@ -296,7 +296,12 @@ class _TodoScreenState extends State<TodoScreen> {
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(_headerTitle(_selectedDate)),
+                  Flexible(
+                    child: Text(
+                      _headerTitle(_selectedDate),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   const SizedBox(width: 7),
                   PhoenixFeather(
                     size: 18,
