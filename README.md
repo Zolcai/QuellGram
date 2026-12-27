@@ -1,2 +1,76 @@
-# QuiteGram
-A productivity app with Pomodoro,Notes,To do list,Monthly Track.
+# Quiet Gram
+
+Quiet Gram is a fully offline Android productivity app built with Flutter. All data stays on the device with no accounts, ads, analytics, cloud sync, or AI features.
+
+## Features
+
+- **To-Do List**: Daily habits and tasks with optional scheduled times (sorted chronologically), repeat schedules (daily, MO-FR, weekly MO-SU, monthly, once), searchable Material Design Icons picker, per-item colour wheel, date strip, search, filter, calendar jump, and one-tap Mark all done.
+- **Shared Status System**: Tap any circle or cell to cycle `Empty -> Done (green tick) -> Cancel / Not done (red cross) -> Skip today (yellow dash) -> Repeat next day (blue dot) -> Empty`. Blue-dot postpone only applies when left selected and stacks at most two copies on the next day. Completion `% = Done / (Done + Not done + Unmarked past)`.
+- **Monthly Tracker**: Habits auto-sync both ways with To-Do (tasks stay in To-Do). Supports portrait and landscape rotation, fixed habit names while dates scroll, exact month lengths including leap years, split cells for postponed days, flame feather at 100%, monthly report, notes, and editable motto/quote.
+- **Notes**: Two-column responsive card grid with categories (deleting a category keeps its notes), sorting, rich text editor (bold, italic, underline, fonts, size, alignment, highlight, text colour, lists, checklists, note colour), trash with restore, pinning, locked notes (PIN/biometrics, no preview), and hidden notes excluded from normal lists and search.
+- **Pomodoro**: Mechanical 3D split-flap flip clock (`MM | SS`, or `HH | MM | SS` for durations of 1 hour or more), defaults `25 / 5 / 15` minutes, four modes (Pomodoro, Stopwatch, Countdown, Intervals), tags, session history, optional habit/task link, monochrome default plus preset and custom photo themes with auto-contrast font colour, local notifications, and a pure-focus landscape maximize mode (tap for controls, double-tap to pause/resume).
+- **Monthly Progress**: Daily and monthly completion charts, Pomodoro focus time, editable quote, four-stage Phoenix growth (ashes, egg, chick, full Phoenix), and a three-dot menu for Dark/Light theme, Animation toggle, Hidden Notes, Change PIN, section colour, and encrypted backup.
+- **Brand & Onboarding**: Uses the exact Quiet Gram logo (safe-area adaptive icon) and Phoenix mascot artwork across a 3-second skippable sky-rise loading screen, a seven-step animated first-time tutorial (replayable from To-Do Help), and subtle per-section accents. Respects the in-app Animation switch and OS reduce-motion settings.
+- **Security & Backup**: First-use PIN hashed with salted PBKDF2-HMAC-SHA256 wrapping a 256-bit DEK; locked and hidden notes are encrypted with AES-256-GCM. Supports encrypted offline `.grove` backup export and import. Note: forgetting the PIN may result in permanent loss of locked and hidden notes.
+
+## Project Structure
+
+```text
+lib/
+  app.dart                     Root app shell and splash/tutorial gating
+  main.dart                    Orientation, notifications, DB and state startup
+  core/
+    brand/                     Logo and layered Phoenix mascot widgets
+    data/                      SQLite database, models, and status engine
+    security/                  PBKDF2/AES-256-GCM crypto and PIN/biometric state
+    services/                  Encrypted backup and local notifications
+    state/                     Unified offline AppState (Provider)
+    theme/                     Dark/light themes and luminance contrast helpers
+    widgets/                   Adaptive shell, gradient dock, colour wheel, status glyphs
+  features/
+    notes/                     Notes grid, editor, categories, trash, hidden vault
+    pomodoro/                  3D flip clock, timer controller, settings, stats, themes
+    progress/                  Daily/monthly charts, Phoenix stages, settings menu
+    security/                  PIN setup/unlock/change screen
+    settings/                  Encrypted backup export/import sheet
+    splash/                    3-second sky-rise Phoenix loading screen
+    todo/                      Daily list, item editor, searchable MDI icon picker
+    tracker/                   Portrait/landscape monthly habit tracker
+    tutorial/                  One-time animated 7-step beginner guide
+test/                          Widget and unit tests across all sections
+assets/
+  fonts/                       Bundled Material Design Icons webfont
+  images/                      Logo and layered Phoenix artwork
+```
+
+## Setup
+
+Prerequisites:
+- Flutter SDK (`3.47+` / Dart `^3.14.0` used here)
+- Android SDK (API 37 `compileSdk`, `minSdk` 23, NDK/build-tools installed)
+- Java 17+
+
+Install dependencies and check code:
+
+```bash
+flutter pub get
+flutter analyze --no-fatal-infos
+flutter test --timeout=30s
+```
+
+## Build Release APK
+
+```bash
+flutter build apk --release
+```
+
+Output path: `build/app/outputs/flutter-apk/app-release.apk`.
+
+The current `android/settings.gradle.kts` and `android/build.gradle.kts` include Google's Maven Central mirror to avoid HTTP 429 rate limiting in restricted build environments. Release builds currently use the default debug signing config; configure a personal `android/key.properties` and keystore before distributing publicly.
+
+## Notes on Incomplete Items
+
+- Release signing uses the debug keystore by default (no personal keystore committed).
+- Internal package/file identifiers retain `grove_app` / `grove_offline.db` / `.grove` for backward compatibility while all user-facing text reads `Quiet Gram`.
+- Existing analyzer output contains `info`-level deprecation notices from Flutter 3.50 (`package:flutter/material.dart` -> `package:material_ui/material_ui.dart`, `onReorder` -> `onReorderItem`); zero errors and zero warnings.
+- Android/iOS desktop targets have not been manually tested on physical hardware (verified via Flutter widget/unit tests and Android release APK build).
