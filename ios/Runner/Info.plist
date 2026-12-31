@@ -10,6 +10,8 @@
 	<string>Quiet Gram</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Unlock your encrypted notes using Face ID or Touch ID.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a custom background photo for your Pomodoro timer.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

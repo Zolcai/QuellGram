@@ -72,19 +72,33 @@ flutter analyze --no-fatal-infos
 flutter test --timeout=30s
 ```
 
-## Build Release APK
+## Build Release Artifacts
 
 ```bash
+# Android APK
 flutter build apk --release
+
+# Windows x64 (run on Windows)
+flutter build windows --release
+
+# macOS app (run on macOS)
+flutter build macos --release
+
+# Unsigned iOS IPA (run on macOS)
+flutter build ios --release --no-codesign
 ```
 
-Output path: `build/app/outputs/flutter-apk/app-release.apk`.
+Pushing a version tag (e.g. `v1.0.0`) or manually triggering `.github/workflows/release.yml` in the **Actions** tab builds all four platforms in parallel and attaches them to the GitHub Release:
+- `QuietGram-release.apk` — Android (signed with default debug keystore; configure `android/key.properties` before Play Store distribution)
+- `QuietGram-windows-x64.zip` — Windows x64 (`QuietGram.exe`)
+- `QuietGram-macos.zip` — macOS (`Quiet Gram.app`; right-click > Open if Gatekeeper prompts)
+- `QuietGram-ios-unsigned.ipa` — iOS unsigned (sideload via AltStore / Sideloadly or re-sign in Xcode with an Apple Developer certificate)
 
-The current `android/settings.gradle.kts` and `android/build.gradle.kts` include Google's Maven Central mirror to avoid HTTP 429 rate limiting in restricted build environments. Release builds currently use the default debug signing config; configure a personal `android/key.properties` and keystore before distributing publicly.
+The current `android/settings.gradle.kts` and `android/build.gradle.kts` include Google's Maven Central mirror to avoid HTTP 429 rate limiting in restricted build environments.
 
 ## Notes on Incomplete Items
 
-- Release signing uses the debug keystore by default (no personal keystore committed).
+- Android release signing uses the debug keystore by default; iOS builds are unsigned because no Apple Developer certificate is committed.
+- Windows local notifications are currently skipped (Pomodoro still runs accurately in-app); macOS, iOS, and Android local notifications are enabled.
 - Internal package/file identifiers retain `grove_app` / `grove_offline.db` / `.grove` for backward compatibility while all user-facing text reads `Quiet Gram`.
 - Existing analyzer output contains `info`-level deprecation notices from Flutter 3.50 (`package:flutter/material.dart` -> `package:material_ui/material_ui.dart`, `onReorder` -> `onReorderItem`); zero errors and zero warnings.
-- Android/iOS desktop targets have not been manually tested on physical hardware (verified via Flutter widget/unit tests and Android release APK build).

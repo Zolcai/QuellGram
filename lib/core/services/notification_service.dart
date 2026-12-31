@@ -128,6 +128,10 @@ class NotificationService {
         presentSound: sound,
         interruptionLevel: InterruptionLevel.timeSensitive,
       ),
+      macOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentSound: sound,
+      ),
     );
     try {
       await _plugin.zonedSchedule(
@@ -182,6 +186,10 @@ class NotificationService {
             presentAlert: true,
             presentSound: sound,
             interruptionLevel: InterruptionLevel.timeSensitive,
+          ),
+          macOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentSound: sound,
           ),
         ),
       );

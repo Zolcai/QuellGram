@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.grove" "\0"
-            VALUE "FileDescription", "grove_app" "\0"
+            VALUE "FileDescription", "Quiet Gram" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "grove_app" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.grove. All rights reserved." "\0"
-            VALUE "OriginalFilename", "grove_app.exe" "\0"
-            VALUE "ProductName", "grove_app" "\0"
+            VALUE "InternalName", "QuietGram" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Quiet Gram." "\0"
+            VALUE "OriginalFilename", "QuietGram.exe" "\0"
+            VALUE "ProductName", "Quiet Gram" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
