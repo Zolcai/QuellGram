@@ -1,0 +1,223 @@
+name: Build & Publish Releases
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter 3.50.0
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.0'
+          cache: true
+
+      - name: Accept Android licenses and install SDK 37
+        run: |
+          SDKMGR="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMGR" ]; then
+            SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+            SDKMGR="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-37.0" "build-tools;36.0.0"
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run tests
+        run: flutter test --timeout=30s
+
+      - name: Build release APK
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk QuietGram-release.apk
+          sha256sum QuietGram-release.apk > QuietGram-release.apk.sha256
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: |
+            QuietGram-release.apk
+            QuietGram-release.apk.sha256
+
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter 3.50.0
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.0'
+          cache: true
+
+      - name: Enable Windows desktop and install dependencies
+        run: |
+          flutter config --enable-windows-desktop
+          flutter pub get
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Package Windows ZIP
+        shell: pwsh
+        run: |
+          $releaseDir = "build/windows/x64/runner/Release"
+          if (-not (Test-Path $releaseDir)) { throw "Windows build output missing: $releaseDir" }
+          Compress-Archive -Path "$releaseDir/*" -DestinationPath "QuietGram-windows-x64.zip" -Force
+          $hash = (Get-FileHash "QuietGram-windows-x64.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  QuietGram-windows-x64.zip" | Out-File -Encoding ascii "QuietGram-windows-x64.zip.sha256"
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: |
+            QuietGram-windows-x64.zip
+            QuietGram-windows-x64.zip.sha256
+
+  macos:
+    name: macOS App
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter 3.50.0
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.0'
+          cache: true
+
+      - name: Enable macOS desktop and install dependencies
+        run: |
+          flutter config --enable-macos-desktop
+          flutter pub get
+
+      - name: Build macOS release
+        run: flutter build macos --release
+
+      - name: Package macOS app archive
+        run: |
+          APP_PATH="$(find build/macos/Build/Products/Release -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$APP_PATH"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "QuietGram-macos.zip"
+          shasum -a 256 QuietGram-macos.zip > QuietGram-macos.zip.sha256
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: |
+            QuietGram-macos.zip
+            QuietGram-macos.zip.sha256
+
+  ios:
+    name: iOS (unsigned IPA)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter 3.50.0
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.0'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build unsigned iOS release
+        run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned IPA
+        run: |
+          rm -rf Payload QuietGram-ios-unsigned.ipa
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry QuietGram-ios-unsigned.ipa Payload
+          shasum -a 256 QuietGram-ios-unsigned.ipa > QuietGram-ios-unsigned.ipa.sha256
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-ios
+          path: |
+            QuietGram-ios-unsigned.ipa
+            QuietGram-ios-unsigned.ipa.sha256
+
+  publish-release:
+    name: Publish to GitHub Release
+    runs-on: ubuntu-latest
+    needs: [android, windows, macos, ios]
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Attach assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          cd artifacts
+          ls -lh
+          SHA_ANDROID="$(awk '{print $1}' QuietGram-release.apk.sha256)"
+          SHA_WIN="$(awk '{print $1}' QuietGram-windows-x64.zip.sha256)"
+          SHA_MAC="$(awk '{print $1}' QuietGram-macos.zip.sha256)"
+          SHA_IOS="$(awk '{print $1}' QuietGram-ios-unsigned.ipa.sha256)"
+          {
+            printf 'Offline cross-platform release builds of Quiet Gram (%s).\n\n' "$TAG"
+            printf '| Platform | File | SHA-256 | Notes |\n'
+            printf '| --- | --- | --- | --- |\n'
+            printf '| Android | `QuietGram-release.apk` | `%s` | Signed with default debug keystore |\n' "$SHA_ANDROID"
+            printf '| Windows (x64) | `QuietGram-windows-x64.zip` | `%s` | Extract and run `QuietGram.exe` |\n' "$SHA_WIN"
+            printf '| macOS | `QuietGram-macos.zip` | `%s` | Unzip and open `Quiet Gram.app` (right-click > Open if Gatekeeper warns) |\n' "$SHA_MAC"
+            printf '| iOS (unsigned) | `QuietGram-ios-unsigned.ipa` | `%s` | Unsigned; sideload with AltStore / Sideloadly or re-sign in Xcode |\n' "$SHA_IOS"
+          } > notes.md
+          FILES=(
+            QuietGram-release.apk
+            QuietGram-release.apk.sha256
+            QuietGram-windows-x64.zip
+            QuietGram-windows-x64.zip.sha256
+            QuietGram-macos.zip
+            QuietGram-macos.zip.sha256
+            QuietGram-ios-unsigned.ipa
+            QuietGram-ios-unsigned.ipa.sha256
+          )
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+            gh release edit "$TAG" --title "Quiet Gram $TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" "${FILES[@]}" --title "Quiet Gram $TAG" --notes-file notes.md
+          fi
