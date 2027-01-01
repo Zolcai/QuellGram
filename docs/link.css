@@ -34,9 +34,15 @@
   }
 }
 
+[hidden],
 .link-panel[hidden],
+.app-shell[hidden],
 .view-block[hidden] {
   display: none !important;
+}
+
+.link-page-main ~ .toast {
+  bottom: max(88px, calc(env(safe-area-inset-bottom) + 80px));
 }
 
 /* Confirmation Gate */
