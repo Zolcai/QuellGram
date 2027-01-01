@@ -6,11 +6,46 @@
   <title>Quiet Gram — Stillness for Habits, Notes, and Focus</title>
   <meta name="description" content="A free, fully offline productivity app for Android, Windows, macOS, and iOS. Link devices over local Wi-Fi with an auto-generated QR code — no accounts, no cloud, no ads.">
   <meta name="theme-color" content="#060A07">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Quiet Gram">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <!-- Replace this canonical URL when connecting a custom domain (e.g., https://quietgram.app/) -->
+  <link rel="canonical" href="https://zolcai.github.io/QuiteGram/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Quiet Gram">
+  <meta property="og:title" content="Quiet Gram — Stillness for Habits, Notes, and Focus">
+  <meta property="og:description" content="A free, fully offline productivity app for Android, Windows, macOS, and iOS. No accounts, no cloud, no ads, and no AI.">
+  <meta property="og:url" content="https://zolcai.github.io/QuiteGram/">
+  <meta property="og:image" content="https://zolcai.github.io/QuiteGram/screenshots/04_tracker.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Quiet Gram — Stillness for Habits, Notes, and Focus">
+  <meta name="twitter:description" content="Free offline productivity workspace for Android, Windows, macOS, and iOS with encrypted notes, habit tracker, and Pomodoro flip clock.">
+  <meta name="twitter:image" content="https://zolcai.github.io/QuiteGram/screenshots/04_tracker.png">
   <link rel="icon" type="image/jpeg" href="assets/quiet_gram_logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Quiet Gram",
+    "operatingSystem": "Android, Windows, macOS, iOS",
+    "applicationCategory": "ProductivityApplication",
+    "softwareVersion": "1.0.0",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Fully offline productivity app combining To-Do, Monthly Habit Tracker, encrypted Notes, Pomodoro flip clock, and Monthly Progress.",
+    "url": "https://zolcai.github.io/QuiteGram/",
+    "image": "https://zolcai.github.io/QuiteGram/screenshots/04_tracker.png"
+  }
+  </script>
 </head>
 <body>
   <!-- Fixed GPU-composited responsive botanical background (zero iOS scroll jitter) -->
@@ -465,31 +500,58 @@
                     <button class="sha-copy" type="button" data-copy="4dac8d4dbdd5b83525f849eccbef8283118a16bc0e8aa15dc4ad56fd7ab08237">Copy SHA</button>
                   </div>
                 </div>
-                <a class="btn btn-primary" href="https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-release.apk">Download APK</a>
+                <div class="dl-actions">
+                  <a class="btn btn-primary" href="https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-release.apk">Download APK</a>
+                  <button class="info-btn" type="button" data-install="android" aria-label="How to install Android APK" title="How to install Android APK">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9.25"/>
+                      <path d="M12 10.75v5.5"/>
+                      <circle cx="12" cy="7.5" r="0.6" fill="currentColor" stroke="none"/>
+                    </svg>
+                  </button>
+                </div>
               </article>
 
               <article class="dl-row reveal" style="--delay:60ms;">
                 <div class="dl-info">
-                  <h3>Windows (x64) <span class="dl-size">16.3 MiB &middot; ZIP</span></h3>
-                  <p class="dl-note">Bundled Visual C++ runtime DLLs. Extract first or use PowerShell below.</p>
+                  <h3>Windows (x64) <span class="dl-size">16.3 MiB &middot; ZIP (not APK)</span></h3>
+                  <p class="dl-note">Portable folder with bundled Visual C++ runtime DLLs. Extract first.</p>
                   <div class="sha-inline">
                     <span title="SHA-256">0349fe14e95314ba9588eb3e2590793f3eabafda05869b151675a0271aa630f7</span>
                     <button class="sha-copy" type="button" data-copy="0349fe14e95314ba9588eb3e2590793f3eabafda05869b151675a0271aa630f7">Copy SHA</button>
                   </div>
                 </div>
-                <a class="btn btn-primary" href="https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-windows-x64.zip">Download ZIP</a>
+                <div class="dl-actions">
+                  <a class="btn btn-primary" href="https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-windows-x64.zip">Download ZIP</a>
+                  <button class="info-btn" type="button" data-install="windows" aria-label="How to install Windows ZIP" title="How to install Windows ZIP">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9.25"/>
+                      <path d="M12 10.75v5.5"/>
+                      <circle cx="12" cy="7.5" r="0.6" fill="currentColor" stroke="none"/>
+                    </svg>
+                  </button>
+                </div>
               </article>
 
               <article class="dl-row reveal" style="--delay:120ms;">
                 <div class="dl-info">
                   <h3>macOS <span class="dl-size">25.9 MiB &middot; ZIP</span></h3>
-                  <p class="dl-note">Unzip and open <code>Quiet Gram.app</code>. Right-click &rarr; Open if Gatekeeper warns.</p>
+                  <p class="dl-note">Unzip and move <code>Quiet Gram.app</code> to Applications.</p>
                   <div class="sha-inline">
                     <span title="SHA-256">5c1ad713b91247820dd79011c60a0b9caf012a702a888fc52557bf286e5a0c0f</span>
                     <button class="sha-copy" type="button" data-copy="5c1ad713b91247820dd79011c60a0b9caf012a702a888fc52557bf286e5a0c0f">Copy SHA</button>
                   </div>
                 </div>
-                <a class="btn btn-primary" href="https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-macos.zip">Download ZIP</a>
+                <div class="dl-actions">
+                  <a class="btn btn-primary" href="https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-macos.zip">Download ZIP</a>
+                  <button class="info-btn" type="button" data-install="macos" aria-label="How to install macOS ZIP" title="How to install macOS ZIP">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9.25"/>
+                      <path d="M12 10.75v5.5"/>
+                      <circle cx="12" cy="7.5" r="0.6" fill="currentColor" stroke="none"/>
+                    </svg>
+                  </button>
+                </div>
               </article>
 
               <article class="dl-row reveal" style="--delay:180ms;">
@@ -501,7 +563,16 @@
                     <button class="sha-copy" type="button" data-copy="3349605492ae1d706977db71516dbe7bc3ef27289a37874335a873e1b31d3b0d">Copy SHA</button>
                   </div>
                 </div>
-                <a class="btn btn-primary" href="https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-ios-unsigned.ipa">Download IPA</a>
+                <div class="dl-actions">
+                  <a class="btn btn-primary" href="https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-ios-unsigned.ipa">Download IPA</a>
+                  <button class="info-btn" type="button" data-install="ios" aria-label="How to install iOS IPA" title="How to install iOS IPA">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9.25"/>
+                      <path d="M12 10.75v5.5"/>
+                      <circle cx="12" cy="7.5" r="0.6" fill="currentColor" stroke="none"/>
+                    </svg>
+                  </button>
+                </div>
               </article>
             </div>
 
@@ -514,7 +585,7 @@
                 <pre id="ps-cmd">$z = Get-Item "$HOME\Downloads\QuietGram-windows-x64*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1; Unblock-File $z; Remove-Item "$env:LOCALAPPDATA\QuietGram" -Recurse -Force -ErrorAction SilentlyContinue; Expand-Archive $z "$env:LOCALAPPDATA\QuietGram" -Force; $exe = Get-ChildItem "$env:LOCALAPPDATA\QuietGram" -Filter "QuietGram.exe" -Recurse | Select-Object -First 1; Start-Process $exe.FullName -WorkingDirectory $exe.DirectoryName</pre>
                 <div class="hero-actions" style="gap:10px;">
                   <button class="btn btn-sm btn-primary" type="button" id="btn-copy-ps">Copy command</button>
-                  <a class="btn btn-sm" href="https://github.com/Zolcai/QuiteGram/blob/main/docs/WINDOWS_INSTALL.md">Full Windows guide</a>
+                  <a class="btn btn-sm" href="https://github.com/Zolcai/QuiteGram/blob/main/docs/WINDOWS_INSTALL.md" rel="noopener noreferrer">Full Windows guide</a>
                 </div>
               </div>
             </details>
@@ -549,17 +620,18 @@
         </div>
 
         <div class="footer-col">
-          <h4>Project</h4>
+          <h4>Project &amp; Legal</h4>
           <ul>
-            <li><a href="https://github.com/Zolcai/QuiteGram">GitHub Repository</a></li>
-            <li><a href="https://github.com/Zolcai/QuiteGram/releases/tag/v1.0.0">Releases (v1.0.0)</a></li>
-            <li><a href="https://github.com/Zolcai/QuiteGram/blob/main/docs/WINDOWS_INSTALL.md">Windows Install Guide</a></li>
+            <li><a href="https://github.com/Zolcai/QuiteGram" rel="noopener noreferrer">GitHub Repository</a></li>
+            <li><a href="https://github.com/Zolcai/QuiteGram/releases/tag/v1.0.0" rel="noopener noreferrer">Releases (v1.0.0)</a></li>
+            <li><button class="footer-link-btn" type="button" data-legal="privacy">Privacy Policy</button></li>
+            <li><button class="footer-link-btn" type="button" data-legal="terms">Terms &amp; Copyright</button></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>Quiet Gram &middot; Free &amp; offline-first</span>
+        <span>&copy; 2026&ndash;2027 Quiet Gram &middot; Free &amp; offline-first</span>
         <span>Zero tracking &middot; Zero cookies &middot; Zero cloud storage</span>
       </div>
     </div>
@@ -584,6 +656,62 @@
       <span>Download</span>
     </a>
   </nav>
+
+  <!-- Install Guide Modal (opened by circular ⓘ buttons) -->
+  <div class="modal-backdrop" id="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker" id="install-modal-badge">Install Guide</span>
+          <h3 id="install-modal-title">Platform</h3>
+        </div>
+        <button class="modal-close" id="install-modal-close" type="button" aria-label="Close install guide">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead" id="install-modal-lead"></p>
+        <ol class="install-steps" id="install-modal-steps"></ol>
+
+        <div class="modal-cmd-box" id="install-modal-cmd-box" hidden>
+          <div class="modal-cmd-head">
+            <span id="install-modal-cmd-label">Command</span>
+            <button class="sha-copy" id="install-modal-cmd-copy" type="button">Copy command</button>
+          </div>
+          <pre id="install-modal-cmd"></pre>
+        </div>
+
+        <div class="modal-tip" id="install-modal-tip"></div>
+
+        <div class="modal-sha">
+          <div>
+            <span class="code-label">SHA-256 checksum</span>
+            <code id="install-modal-sha"></code>
+          </div>
+          <button class="btn btn-sm" id="install-modal-sha-copy" type="button">Copy SHA</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <a class="btn btn-primary" id="install-modal-dl" href="#">Download</a>
+        <button class="btn" id="install-modal-done" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legal / Transparency Modal (Privacy Policy & Terms) -->
+  <div class="modal-backdrop" id="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" hidden>
+    <div class="modal-card modal-card-narrow">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker" id="legal-modal-badge">Legal</span>
+          <h3 id="legal-modal-title">Privacy Policy</h3>
+        </div>
+        <button class="modal-close" id="legal-modal-close" type="button" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body legal-prose" id="legal-modal-body"></div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" id="legal-modal-done" type="button">Done</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Screenshot Lightbox -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
