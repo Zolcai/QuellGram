@@ -6,6 +6,8 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>QuellGram</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan a QuellGram pairing barcode to link your device over local Wi-Fi.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

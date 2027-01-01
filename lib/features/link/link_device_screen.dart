@@ -13,22 +13,37 @@ import '../../core/theme/color_utils.dart';
 import '../../core/theme/grove_theme.dart';
 import '../../core/widgets/motion_helpers.dart';
 import 'link_service.dart';
+import 'qr_scanner_screen.dart';
 
 enum _LinkViewStage { gate, active, synced }
 
 /// Cross-platform "Link a Device" screen accessible from every section's
 /// three-dot menu. Never generates a barcode until the user explicitly confirms.
 class LinkDeviceScreen extends StatefulWidget {
-  const LinkDeviceScreen({super.key, this.initialPairUri});
+  const LinkDeviceScreen({
+    super.key,
+    this.initialPairUri,
+    this.openScannerImmediately = false,
+  });
 
   /// Optional deep-linked pairing URI (e.g. from `quellgram://pair?...`).
   final String? initialPairUri;
 
-  static Future<void> open(BuildContext context, {String? initialPairUri}) {
+  /// When true, launches the barcode/QR scanner immediately on open.
+  final bool openScannerImmediately;
+
+  static Future<void> open(
+    BuildContext context, {
+    String? initialPairUri,
+    bool openScannerImmediately = false,
+  }) {
     return Navigator.of(context).push(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) => LinkDeviceScreen(initialPairUri: initialPairUri),
+        builder: (_) => LinkDeviceScreen(
+          initialPairUri: initialPairUri,
+          openScannerImmediately: openScannerImmediately,
+        ),
       ),
     );
   }
@@ -63,6 +78,10 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
     if (incoming != null && incoming.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _showPullDialog(initialText: incoming);
+      });
+    } else if (widget.openScannerImmediately) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openScanner();
       });
     }
   }
@@ -146,6 +165,55 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
         duration: const Duration(seconds: 2),
       ),
     );
+  }
+
+  Future<void> _openScanner() async {
+    final scanned = await QrScannerScreen.open(context);
+    if (!mounted || scanned == null || scanned.isEmpty) return;
+
+    if (scanned == '__paste__') {
+      await _showPullDialog();
+      return;
+    }
+
+    final parsed = LinkService.parsePairingInput(scanned);
+    if (parsed == null) {
+      setState(() {
+        _statusMessage = 'That barcode is not a valid QuellGram pairing code.';
+      });
+      return;
+    }
+
+    // Direct local Wi-Fi QR -> sync immediately without extra typing!
+    if (parsed.origin != null && parsed.origin!.startsWith('http://')) {
+      setState(() {
+        _starting = true;
+        _statusMessage = null;
+      });
+      try {
+        final state = context.read<AppState>();
+        final res = await LinkService.pullFromDevice(scanned, state);
+        if (!mounted) return;
+        await _service.stopSession();
+        _tickTimer?.cancel();
+        setState(() {
+          _starting = false;
+          _syncResult = res;
+          _session = null;
+          _stage = _LinkViewStage.synced;
+        });
+      } catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _starting = false;
+          _statusMessage = e.toString().replaceFirst('FormatException: ', '');
+        });
+      }
+      return;
+    }
+
+    // Web/app QR scanned -> show clean pairing dialog with scanned URL prefilled.
+    await _showPullDialog(initialText: scanned);
   }
 
   Future<void> _showPullDialog({String initialText = ''}) async {
@@ -239,6 +307,19 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
                         : const Icon(Icons.sync_rounded),
                     label: Text(busy ? 'Syncing…' : 'Sync now'),
                   ),
+                  if (isLiveQrScannerSupported) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () {
+                              Navigator.pop(ctx);
+                              _openScanner();
+                            },
+                      icon: const Icon(Icons.qr_code_scanner_rounded),
+                      label: const Text('Scan barcode with camera'),
+                    ),
+                  ],
                 ],
               ),
             );
@@ -442,10 +523,26 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              key: const Key('link_confirm_generate_btn'),
+              key: const Key('link_scan_qr_btn'),
               style: FilledButton.styleFrom(
                 backgroundColor: primaryBg,
                 foregroundColor: primaryFg,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              onPressed: _starting ? null : _openScanner,
+              icon: const Icon(Icons.qr_code_scanner_rounded),
+              label: const Text(
+                'Scan barcode / QR',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonalIcon(
+              key: const Key('link_confirm_generate_btn'),
+              style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
               onPressed: _starting ? null : _confirmAndGenerate,
@@ -471,8 +568,8 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
                 padding: const EdgeInsets.symmetric(vertical: 13),
               ),
               onPressed: () => _showPullDialog(),
-              icon: const Icon(Icons.wifi_find_rounded),
-              label: const Text('Connect to another device'),
+              icon: const Icon(Icons.link_rounded),
+              label: const Text('Paste Wi-Fi link'),
             ),
           ),
         ],
@@ -664,6 +761,11 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
                 onPressed: _confirmAndGenerate,
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('Regenerate'),
+              ),
+              OutlinedButton.icon(
+                onPressed: _openScanner,
+                icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                label: const Text('Scan QR'),
               ),
               OutlinedButton.icon(
                 onPressed: () => _showPullDialog(),

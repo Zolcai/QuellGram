@@ -225,6 +225,14 @@ class _NotesScreenState extends State<NotesScreen> {
                 case 'link':
                   if (mounted) await LinkDeviceScreen.open(context);
                   break;
+                case 'scan_qr':
+                  if (mounted) {
+                    await LinkDeviceScreen.open(
+                      context,
+                      openScannerImmediately: true,
+                    );
+                  }
+                  break;
               }
             },
             itemBuilder: (_) => [
@@ -260,6 +268,10 @@ class _NotesScreenState extends State<NotesScreen> {
               const PopupMenuItem(
                 value: 'link',
                 child: Text('Link a Device'),
+              ),
+              const PopupMenuItem(
+                value: 'scan_qr',
+                child: Text('Scan barcode / QR'),
               ),
               PopupMenuItem(
                 value: 'pin',

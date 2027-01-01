@@ -88,6 +88,8 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(find.byKey(const Key('link_scan_qr_btn')), findsOneWidget);
+      expect(find.text('Scan barcode / QR'), findsOneWidget);
       expect(find.byType(QrImageView), findsNothing);
 
       // Confirm barcode generation inside realAsync so HttpServer binds cleanly.

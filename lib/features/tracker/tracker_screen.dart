@@ -480,6 +480,18 @@ class _TrackerScreenState extends State<TrackerScreen> {
                       icon: const Icon(Icons.devices_rounded, size: 17),
                       label: const Text('Link'),
                     ),
+                    const SizedBox(width: 8),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                      onPressed: () => LinkDeviceScreen.open(
+                        context,
+                        openScannerImmediately: true,
+                      ),
+                      icon: const Icon(Icons.qr_code_scanner_rounded, size: 17),
+                      label: const Text('Scan QR'),
+                    ),
                   ],
                 ),
               ),

@@ -14,6 +14,8 @@
 	<string>Choose a custom background photo for your Pomodoro timer.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Connect to your own QuellGram devices over local Wi-Fi to sync habits, notes, and focus sessions offline.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan a QuellGram pairing barcode to link your device over local Wi-Fi.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

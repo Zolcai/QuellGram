@@ -2,6 +2,14 @@
 
 All notable changes to **QuellGram** are documented here.
 
+## [2.1.0] — 2027-01-01
+
+### Added
+- **Live Camera Barcode / QR Scanner (`mobile_scanner`):** Added a sleek **Scan barcode / QR** button right on the `Link a Device` screen and inside the three-dot menu of **To-Do**, **Notes**, **Pomodoro**, **Progress**, and the **Tracker** toolbar.
+- **Android, iOS & macOS Camera Scanning:** Animated corner reticle, gentle scan beam (respecting Animation switch & OS reduce-motion), torch toggle, switch camera button, and automatic Wi-Fi sync when scanning a direct local QR.
+- **Windows Support:** Cleanly falls back to a friendly **Paste Wi-Fi link** sheet without camera plugin build errors.
+- **Permissions:** Added Android `CAMERA` (optional hardware feature), iOS/macOS `NSCameraUsageDescription`, and macOS `com.apple.security.device.camera` entitlements.
+
 ## [2.0.0] — 2027-01-01
 
 ### Changed

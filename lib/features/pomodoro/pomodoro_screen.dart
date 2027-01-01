@@ -405,6 +405,11 @@ class _PomodoroScreenState extends State<PomodoroScreen>
                               c.skip();
                             } else if (v == 'link') {
                               LinkDeviceScreen.open(context);
+                            } else if (v == 'scan_qr') {
+                              LinkDeviceScreen.open(
+                                context,
+                                openScannerImmediately: true,
+                              );
                             }
                           },
                           itemBuilder: (_) => [
@@ -432,6 +437,20 @@ class _PomodoroScreenState extends State<PomodoroScreen>
                                 ),
                                 title: Text(
                                   'Link a Device',
+                                  style: TextStyle(color: spec.fontColor),
+                                ),
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: 'scan_qr',
+                              child: ListTile(
+                                dense: true,
+                                leading: Icon(
+                                  Icons.qr_code_scanner_rounded,
+                                  color: spec.fontColor,
+                                ),
+                                title: Text(
+                                  'Scan barcode / QR',
                                   style: TextStyle(color: spec.fontColor),
                                 ),
                               ),

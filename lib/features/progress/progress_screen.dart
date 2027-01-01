@@ -455,6 +455,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
                                 if (mounted) await BackupSheet.show(context);
                               } else if (v == 'link') {
                                 if (mounted) await LinkDeviceScreen.open(context);
+                              } else if (v == 'scan_qr') {
+                                if (mounted) {
+                                  await LinkDeviceScreen.open(
+                                    context,
+                                    openScannerImmediately: true,
+                                  );
+                                }
                               }
                             },
                             itemBuilder: (_) => [
@@ -504,6 +511,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
                                   dense: true,
                                   leading: Icon(Icons.devices_rounded),
                                   title: Text('Link a Device'),
+                                ),
+                              ),
+                              const PopupMenuItem(
+                                value: 'scan_qr',
+                                child: ListTile(
+                                  dense: true,
+                                  leading: Icon(Icons.qr_code_scanner_rounded),
+                                  title: Text('Scan barcode / QR'),
                                 ),
                               ),
                               const PopupMenuDivider(),
