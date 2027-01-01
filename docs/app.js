@@ -389,12 +389,12 @@
 
   var INSTALL_GUIDES = {
     android: {
-      badge: 'Android · APK · 63.9 MiB',
+      badge: 'Android · APK · 65.5 MiB',
       title: 'How to install on Android',
       lead: 'Download the APK directly from our GitHub release and sideload it in under a minute.',
-      url: 'https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-release.apk',
+      url: 'https://github.com/Zolcai/QuiteGram/releases/download/v1.1.0/QuietGram-release.apk',
       dlLabel: 'Download APK',
-      sha: '4dac8d4dbdd5b83525f849eccbef8283118a16bc0e8aa15dc4ad56fd7ab08237',
+      sha: 'e63568b9eaa67e9e1d5231db5bcfa6626d6b5aaa85a96c2046958ff1c74fc7d5',
       steps: [
         ['Download the APK file.', ' Tap "Download APK" and wait for QuietGram-release.apk to finish downloading.'],
         ['Open the downloaded file', ' from your browser Downloads bar or your phone’s Files app.'],
@@ -404,12 +404,12 @@
       tip: 'Play Protect note: Because Quiet Gram is distributed directly instead of the Play Store, Android may ask "Install anyway" (under More details). Verify the SHA-256 checksum below if you want extra confirmation.',
     },
     windows: {
-      badge: 'Windows x64 · ZIP (not APK) · 16.3 MiB',
+      badge: 'Windows x64 · ZIP (not APK) · 16.5 MiB',
       title: 'How to install on Windows',
       lead: 'Windows uses a portable .zip folder — not an APK. Never run QuietGram.exe from inside the unextracted ZIP, or Windows will report missing DLL files.',
-      url: 'https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-windows-x64.zip',
+      url: 'https://github.com/Zolcai/QuiteGram/releases/download/v1.1.0/QuietGram-windows-x64.zip',
       dlLabel: 'Download ZIP',
-      sha: '0349fe14e95314ba9588eb3e2590793f3eabafda05869b151675a0271aa630f7',
+      sha: '51a5b085321212b51d04d417d73b9f46866c1869112f5d1c4aadf6c070e50105',
       cmdLabel: 'One-line PowerShell install & launch',
       cmd: WINDOWS_PS_CMD,
       steps: [
@@ -421,12 +421,12 @@
       tip: 'SmartScreen note: If Windows Defender SmartScreen shows "Windows protected your PC" for an unsigned open release, click "More info" → "Run anyway". Visual C++ runtime DLLs are already bundled inside.',
     },
     macos: {
-      badge: 'macOS · ZIP · 25.9 MiB',
+      badge: 'macOS · ZIP · 26.4 MiB',
       title: 'How to install on macOS',
       lead: 'Unzip the macOS release archive, move the app bundle to Applications, and approve it once in Gatekeeper.',
-      url: 'https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-macos.zip',
+      url: 'https://github.com/Zolcai/QuiteGram/releases/download/v1.1.0/QuietGram-macos.zip',
       dlLabel: 'Download ZIP',
-      sha: '5c1ad713b91247820dd79011c60a0b9caf012a702a888fc52557bf286e5a0c0f',
+      sha: '4df7239f9b1bd18f0e3eecc2dea6304d542194279de09832bf5a3f8d0b41e18d',
       cmdLabel: 'Optional Terminal fix (if macOS says damaged)',
       cmd: 'xattr -dr com.apple.quarantine "/Applications/Quiet Gram.app"',
       steps: [
@@ -438,12 +438,12 @@
       tip: 'Why this prompt appears: This build is not notarized with a paid Apple Developer certificate. You can verify the file integrity using the SHA-256 checksum below.',
     },
     ios: {
-      badge: 'iOS · Unsigned IPA · 13.3 MiB',
+      badge: 'iOS · Unsigned IPA · 13.5 MiB',
       title: 'How to install on iOS',
       lead: 'iPhones and iPads require apps to be signed with an Apple ID before opening. Use a trusted sideloading tool or Xcode.',
-      url: 'https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-ios-unsigned.ipa',
+      url: 'https://github.com/Zolcai/QuiteGram/releases/download/v1.1.0/QuietGram-ios-unsigned.ipa',
       dlLabel: 'Download IPA',
-      sha: '3349605492ae1d706977db71516dbe7bc3ef27289a37874335a873e1b31d3b0d',
+      sha: 'e7fd451ba6d57efae6925544f8bd910b65d9d77687295f26bccd69a6a271cc80',
       steps: [
         ['Download QuietGram-ios-unsigned.ipa', ' to a Mac or Windows PC (or directly to Files on your iPhone).'],
         ['Install via AltStore or Sideloadly:', ' connect your iPhone, sign in with your own Apple ID inside the tool, and select the downloaded IPA to sign and install it.'],
