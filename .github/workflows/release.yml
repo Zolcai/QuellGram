@@ -5,6 +5,20 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      targets:
+        description: 'Platforms to build (all or windows)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - windows
+      release_tag:
+        description: 'Optional existing/new release tag to attach assets to (e.g. v1.0.0)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -12,6 +26,7 @@ permissions:
 jobs:
   android:
     name: Android APK
+    if: github.event_name != 'workflow_dispatch' || inputs.targets == 'all'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -82,14 +97,63 @@ jobs:
       - name: Build Windows release
         run: flutter build windows --release
 
-      - name: Package Windows ZIP
+      - name: Bundle VC++ runtime DLLs and package Windows ZIP
         shell: pwsh
         run: |
           $releaseDir = "build/windows/x64/runner/Release"
           if (-not (Test-Path $releaseDir)) { throw "Windows build output missing: $releaseDir" }
-          Compress-Archive -Path "$releaseDir/*" -DestinationPath "QuietGram-windows-x64.zip" -Force
+
+          # Locate the exact MSVC x64 CRT redistributable matching this compiler.
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -property installationPath
+          Write-Host "VS Path: $vsPath"
+          $crtDirs = Get-ChildItem -Path "$vsPath\VC\Redist\MSVC" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending |
+            ForEach-Object {
+              Get-ChildItem -Path $_.FullName -Directory -Recurse -Filter "Microsoft.VC*.CRT" -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -match "\\x64\\" }
+            }
+          $crtDir = $crtDirs | Select-Object -First 1
+          if (-not $crtDir) {
+            throw "Could not find MSVC x64 CRT redistributable folder under $vsPath\VC\Redist\MSVC"
+          }
+          Write-Host "Bundling CRT DLLs from: $($crtDir.FullName)"
+          Copy-Item -Path "$($crtDir.FullName)\*.dll" -Destination $releaseDir -Force
+
+          # Log DLL dependencies so any missing runtime DLL is immediately visible.
+          $dumpbin = Get-ChildItem -Path "$vsPath\VC\Tools\MSVC" -Recurse -Filter "dumpbin.exe" -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match "\\Hostx64\\x64\\dumpbin\.exe$" } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+          if ($dumpbin) {
+            Write-Host "=== DLL dependents ==="
+            Get-ChildItem -Path $releaseDir -Include "QuietGram.exe","*.dll" -File | ForEach-Object {
+              Write-Host "-- $($_.Name) --"
+              & $dumpbin.FullName /nologo /dependents $_.FullName | Select-String -Pattern "\.dll"
+            }
+          }
+
+          # Stage inside a single QuietGram/ folder so Extract All keeps files together.
+          $stage = "win_stage/QuietGram"
+          if (Test-Path "win_stage") { Remove-Item "win_stage" -Recurse -Force }
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          Copy-Item -Path "$releaseDir/*" -Destination $stage -Recurse -Force
+          @"
+          Quiet Gram for Windows (x64)
+          ============================
+          1. Right-click QuietGram-windows-x64.zip and choose "Extract All...".
+             Do NOT run QuietGram.exe directly from inside the ZIP window.
+          2. Open the extracted QuietGram folder and double-click QuietGram.exe.
+          3. If Windows SmartScreen warns about an unknown publisher, click
+             "More info" -> "Run anyway".
+
+          All required Visual C++ runtime DLLs are bundled alongside QuietGram.exe.
+          "@ | Out-File -Encoding utf8 "$stage\HOW-TO-RUN.txt"
+
+          Compress-Archive -Path "win_stage/QuietGram" -DestinationPath "QuietGram-windows-x64.zip" -Force
           $hash = (Get-FileHash "QuietGram-windows-x64.zip" -Algorithm SHA256).Hash.ToLower()
           "$hash  QuietGram-windows-x64.zip" | Out-File -Encoding ascii "QuietGram-windows-x64.zip.sha256"
+          Get-ChildItem -Path $stage -File | Select-Object Name, Length | Format-Table -AutoSize
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
@@ -99,8 +163,20 @@ jobs:
             QuietGram-windows-x64.zip
             QuietGram-windows-x64.zip.sha256
 
+      - name: Update Windows asset on existing release (workflow_dispatch)
+        if: github.event_name == 'workflow_dispatch' && inputs.targets == 'windows' && inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: pwsh
+        run: |
+          $tag = "${{ inputs.release_tag }}"
+          gh release upload $tag QuietGram-windows-x64.zip QuietGram-windows-x64.zip.sha256 --clobber
+          Write-Host "Updated Windows ZIP on release $tag"
+
   macos:
     name: macOS App
+    if: github.event_name != 'workflow_dispatch' || inputs.targets == 'all'
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -138,6 +214,7 @@ jobs:
 
   ios:
     name: iOS (unsigned IPA)
+    if: github.event_name != 'workflow_dispatch' || inputs.targets == 'all'
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -176,7 +253,7 @@ jobs:
     name: Publish to GitHub Release
     runs-on: ubuntu-latest
     needs: [android, windows, macos, ios]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.targets == 'all' && inputs.release_tag != '')
     steps:
       - name: Download all platform artifacts
         uses: actions/download-artifact@v4
@@ -189,7 +266,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
+          TAG="${{ inputs.release_tag }}"
+          if [ -z "$TAG" ]; then TAG="${GITHUB_REF_NAME}"; fi
           cd artifacts
           ls -lh
           SHA_ANDROID="$(awk '{print $1}' QuietGram-release.apk.sha256)"
@@ -201,7 +279,7 @@ jobs:
             printf '| Platform | File | SHA-256 | Notes |\n'
             printf '| --- | --- | --- | --- |\n'
             printf '| Android | `QuietGram-release.apk` | `%s` | Signed with default debug keystore |\n' "$SHA_ANDROID"
-            printf '| Windows (x64) | `QuietGram-windows-x64.zip` | `%s` | Extract and run `QuietGram.exe` |\n' "$SHA_WIN"
+            printf '| Windows (x64) | `QuietGram-windows-x64.zip` | `%s` | Extract all, then run `QuietGram\\QuietGram.exe` (VC++ runtime DLLs bundled) |\n' "$SHA_WIN"
             printf '| macOS | `QuietGram-macos.zip` | `%s` | Unzip and open `Quiet Gram.app` (right-click > Open if Gatekeeper warns) |\n' "$SHA_MAC"
             printf '| iOS (unsigned) | `QuietGram-ios-unsigned.ipa` | `%s` | Unsigned; sideload with AltStore / Sideloadly or re-sign in Xcode |\n' "$SHA_IOS"
           } > notes.md
