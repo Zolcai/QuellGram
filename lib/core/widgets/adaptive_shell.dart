@@ -4,6 +4,8 @@ import '../brand/grove_logo.dart';
 import '../state/app_state.dart';
 import '../theme/grove_theme.dart';
 import 'motion_helpers.dart';
+import 'notification_permission_dialog.dart';
+import '../../features/link/link_service.dart';
 import '../../features/todo/todo_screen.dart';
 import '../../features/tracker/tracker_screen.dart';
 import '../../features/notes/notes_screen.dart';
@@ -33,6 +35,17 @@ class _AdaptiveShellState extends State<AdaptiveShell> {
     PomodoroScreen(),
     ProgressScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final state = context.read<AppState>();
+      LiveSyncManager.instance.tryRestorePeer(state, state.prefs);
+      NotificationPermissionDialog.maybeShow(context, state.prefs);
+    });
+  }
 
   void _selectTab(int next) {
     if (next == _index) return;

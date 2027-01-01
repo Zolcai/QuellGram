@@ -47,16 +47,38 @@ class NotificationService {
           linux: linux,
         ),
       );
-      if (Platform.isAndroid) {
-        final androidImpl = _plugin
-            .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>();
-        await androidImpl?.requestNotificationsPermission();
-        await androidImpl?.requestExactAlarmsPermission();
-      }
+      // Do NOT prompt for notification/exact-alarm permissions on every launch.
+      // Permissions are requested at most once via the UI dialog with a
+      // "Don't ask me again" checkbox.
       _initialized = true;
     } catch (_) {
       // Silently ignore inside headless/test environments.
+    }
+  }
+
+  /// Explicitly prompts Android notification & exact-alarm permissions when the
+  /// user taps "Allow" inside our one-time permission dialog.
+  Future<void> requestAndroidPermissions() async {
+    if (!_initialized || kIsWeb || !Platform.isAndroid) return;
+    try {
+      final androidImpl = _plugin
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      await androidImpl?.requestNotificationsPermission();
+      await androidImpl?.requestExactAlarmsPermission();
+    } catch (_) {}
+  }
+
+  /// Checks whether Android notifications are already granted.
+  Future<bool> areNotificationsEnabled() async {
+    if (!_initialized || kIsWeb || !Platform.isAndroid) return true;
+    try {
+      final androidImpl = _plugin
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      return await androidImpl?.areNotificationsEnabled() ?? false;
+    } catch (_) {
+      return false;
     }
   }
 

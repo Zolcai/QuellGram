@@ -2,6 +2,14 @@
 
 All notable changes to **QuellGram** are documented here.
 
+## [2.2.0] — 2027-01-01
+
+### Fixed & Improved
+- **Two-Way Live Local Wi-Fi Auto-Sync (`LiveSyncManager`):** Scanning your **Laptop's QR code from Mobile** now **pushes all Mobile notes, habits, marks, and Pomodoro sessions TO the Laptop** via conflict-free Last-Write-Wins merging (`POST /api/sync`) instead of overwriting Mobile with an empty Laptop.
+- **Instant Live Mirroring & Auto-Save:** Once paired, live sync stays active even after leaving `Link a Device`! Ticking a habit or editing a note on **Mobile** pushes within ~300ms to **Laptop**, and ticking on **Laptop** automatically updates **Mobile** within ~2s via revision polling (`GET /api/snapshot?rev=...`).
+- **Hidden & Locked Note Safety:** Hidden notes never cross the network and local hidden notes are always preserved on merge. App-to-app sync preserves encrypted locked note payloads and titles without replacing them with `"Locked note"`.
+- **Ask-Once Alarm & Notification Prompt:** Stopped calling `requestExactAlarmsPermission()` on every app open. Added a clean one-time **Enable Timer Alerts?** dialog with a **`Don't ask me again`** checkbox saved permanently.
+
 ## [2.1.0] — 2027-01-01
 
 ### Added

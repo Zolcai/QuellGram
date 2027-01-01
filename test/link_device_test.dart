@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grove_app/core/widgets/notification_permission_dialog.dart';
 import 'package:grove_app/features/link/link_device_screen.dart';
 import 'package:grove_app/features/link/link_service.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -117,6 +118,112 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+  });
+
+  group('Two-way conflict-free merge & live auto-sync', () {
+    test('mergeTables pushes populated Mobile into empty Laptop without wiping and preserves hidden notes', () {
+      final emptyLaptop = <String, dynamic>{
+        'habits': <Map<String, dynamic>>[],
+        'entry_marks': <Map<String, dynamic>>[],
+        'tracker_meta': <Map<String, dynamic>>[],
+        'note_categories': <Map<String, dynamic>>[],
+        'notes': <Map<String, dynamic>>[
+          {
+            'id': 'n_hidden_laptop',
+            'title': 'Secret',
+            'is_hidden': 1,
+            'updated_at': 100,
+          },
+        ],
+        'pomodoro_tags': <Map<String, dynamic>>[],
+        'pomodoro_sessions': <Map<String, dynamic>>[],
+      };
+
+      final mobile = <String, dynamic>{
+        'habits': [
+          {'id': 'h1', 'name': 'Morning Run', 'created_at': 10},
+        ],
+        'entry_marks': [
+          {
+            'habit_id': 'h1',
+            'date_key': '2027-01-01',
+            'slot': 0,
+            'status': 'done',
+            'updated_at': 200,
+          },
+        ],
+        'tracker_meta': <Map<String, dynamic>>[],
+        'note_categories': <Map<String, dynamic>>[],
+        'notes': [
+          {
+            'id': 'n_mobile',
+            'title': 'My Real Note',
+            'is_hidden': 0,
+            'updated_at': 300,
+          },
+          {
+            'id': 'n_hidden_mobile',
+            'title': 'Do not sync',
+            'is_hidden': 1,
+            'updated_at': 300,
+          },
+        ],
+        'pomodoro_tags': <Map<String, dynamic>>[],
+        'pomodoro_sessions': [
+          {'id': 'p1', 'tag_name': 'Focus', 'duration_seconds': 1500},
+        ],
+      };
+
+      final merged = LinkService.mergeTables(emptyLaptop, mobile);
+      expect((merged['habits'] as List).length, 1);
+      expect((merged['entry_marks'] as List).length, 1);
+      expect((merged['pomodoro_sessions'] as List).length, 1);
+
+      final notes = (merged['notes'] as List).cast<Map<String, dynamic>>();
+      expect(notes.any((n) => n['id'] == 'n_mobile'), isTrue);
+      expect(notes.any((n) => n['id'] == 'n_hidden_laptop'), isTrue);
+      expect(notes.any((n) => n['id'] == 'n_hidden_mobile'), isFalse);
+
+      // Newer updated_at wins on simultaneous ticks
+      final laptopNewer = <String, dynamic>{
+        ...merged,
+        'entry_marks': [
+          {
+            'habit_id': 'h1',
+            'date_key': '2027-01-01',
+            'slot': 0,
+            'status': 'notDone',
+            'updated_at': 500,
+          },
+        ],
+      };
+      final merged2 = LinkService.mergeTables(mobile, laptopNewer);
+      final mark = (merged2['entry_marks'] as List).first as Map<String, dynamic>;
+      expect(mark['status'], 'notDone');
+    });
+
+    testWidgets("ask-once alarm dialog persists Don't ask me again preference",
+        (tester) async {
+      final state = (await tester.runAsync(createTestAppState))!;
+      addTearDown(() async => state.db.close());
+
+      await tester.pumpWidget(
+        wrapWithApp(
+          state,
+          NotificationPermissionDialog(prefs: state.prefs),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text("Don't ask me again"), findsOneWidget);
+      expect(find.byKey(const Key('alarm_dont_ask_checkbox')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('alarm_not_now_btn')));
+      await tester.pumpAndSettle();
+
+      expect(state.prefs.getBool(kAlarmPermAskedKey), isTrue);
+      expect(state.prefs.getBool(kAlarmPermDontAskKey), isTrue);
     });
   });
 }

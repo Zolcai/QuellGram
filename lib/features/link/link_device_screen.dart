@@ -15,10 +15,16 @@ import '../../core/widgets/motion_helpers.dart';
 import 'link_service.dart';
 import 'qr_scanner_screen.dart';
 
-enum _LinkViewStage { gate, active, synced }
+enum _LinkViewStage { gate, hosting, connected }
 
-/// Cross-platform "Link a Device" screen accessible from every section's
-/// three-dot menu. Never generates a barcode until the user explicitly confirms.
+/// Cross-platform "Link a Device" screen with persistent two-way live
+/// auto-sync (via `LiveSyncManager.instance`).
+///
+/// - Never generates a barcode until the user explicitly confirms.
+/// - Scanning a laptop QR from mobile PUSHES mobile's data to the laptop via
+///   conflict-free two-way merge — NEVER wiping mobile data.
+/// - Leaving this screen keeps live Wi-Fi auto-sync running until the user
+///   taps Disconnect / Revoke.
 class LinkDeviceScreen extends StatefulWidget {
   const LinkDeviceScreen({
     super.key,
@@ -26,10 +32,7 @@ class LinkDeviceScreen extends StatefulWidget {
     this.openScannerImmediately = false,
   });
 
-  /// Optional deep-linked pairing URI (e.g. from `quellgram://pair?...`).
   final String? initialPairUri;
-
-  /// When true, launches the barcode/QR scanner immediately on open.
   final bool openScannerImmediately;
 
   static Future<void> open(
@@ -54,17 +57,24 @@ class LinkDeviceScreen extends StatefulWidget {
 
 class _LinkDeviceScreenState extends State<LinkDeviceScreen>
     with SingleTickerProviderStateMixin {
-  final LinkService _service = LinkService();
+  final LiveSyncManager _sync = LiveSyncManager.instance;
   late final AnimationController _pulseCtrl;
 
-  _LinkViewStage _stage = _LinkViewStage.gate;
-  LinkSession? _session;
   Timer? _tickTimer;
   int _remainingSec = LinkService.sessionDuration.inSeconds;
-  bool _useDirectWifiQr = false;
+  bool _useDirectWifiQr = true;
   String? _statusMessage;
-  SyncResult? _syncResult;
-  bool _starting = false;
+  bool _busy = false;
+
+  _LinkViewStage get _stage {
+    if (_sync.role == LiveSyncRole.hosting && _sync.hostSession != null) {
+      return _LinkViewStage.hosting;
+    }
+    if (_sync.role == LiveSyncRole.connected && _sync.connectedPeer != null) {
+      return _LinkViewStage.connected;
+    }
+    return _LinkViewStage.gate;
+  }
 
   @override
   void initState() {
@@ -73,6 +83,8 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
       vsync: this,
       duration: const Duration(milliseconds: 2200),
     )..repeat(reverse: true);
+    _sync.addListener(_onSyncChanged);
+    _syncCountdownFromSession();
 
     final incoming = widget.initialPairUri;
     if (incoming != null && incoming.isNotEmpty) {
@@ -88,70 +100,76 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
 
   @override
   void dispose() {
+    _sync.removeListener(_onSyncChanged);
     _tickTimer?.cancel();
     _pulseCtrl.dispose();
-    unawaited(_service.stopSession());
+    // Do NOT call disconnect() here — live two-way sync stays alive in the
+    // background until the user explicitly taps Revoke / Disconnect.
     super.dispose();
   }
 
+  void _onSyncChanged() {
+    if (!mounted) return;
+    _syncCountdownFromSession();
+    setState(() {});
+  }
+
+  void _syncCountdownFromSession() {
+    _tickTimer?.cancel();
+    final session = _sync.hostSession;
+    if (session == null || session.isPaired) return;
+    final left = session.expiresAt.difference(DateTime.now()).inSeconds;
+    _remainingSec = left.clamp(0, LinkService.sessionDuration.inSeconds);
+    _tickTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      final s = _sync.hostSession;
+      if (s == null || s.isPaired) {
+        _tickTimer?.cancel();
+        return;
+      }
+      final secs = s.expiresAt.difference(DateTime.now()).inSeconds;
+      if (secs <= 0) {
+        _tickTimer?.cancel();
+      } else {
+        setState(() => _remainingSec = secs);
+      }
+    });
+  }
+
   Future<void> _confirmAndGenerate() async {
-    if (_starting) return;
+    if (_busy) return;
     setState(() {
-      _starting = true;
+      _busy = true;
       _statusMessage = null;
     });
 
     final state = context.read<AppState>();
-    final session = await _service.startSession(
+    final session = await _sync.startHosting(
       state,
       onExpired: () {
         if (!mounted) return;
-        _tickTimer?.cancel();
         setState(() {
-          _session = null;
-          _stage = _LinkViewStage.gate;
           _statusMessage =
-              'Barcode expired after 2 minutes for security. Confirm again for a fresh one.';
+              'Unpaired barcode expired after 2 minutes. Generate a fresh one when ready.';
         });
       },
     );
 
     if (!mounted) return;
-    _tickTimer?.cancel();
     setState(() {
-      _session = session;
-      _remainingSec = LinkService.sessionDuration.inSeconds;
+      _busy = false;
       _useDirectWifiQr = session.lanQrPayload != null;
-      _stage = _LinkViewStage.active;
-      _starting = false;
+      _remainingSec = LinkService.sessionDuration.inSeconds;
     });
-
-    _tickTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted || _session == null) return;
-      final left = _session!.expiresAt.difference(DateTime.now()).inSeconds;
-      if (left <= 0) {
-        _tickTimer?.cancel();
-        unawaited(_service.stopSession());
-        setState(() {
-          _session = null;
-          _stage = _LinkViewStage.gate;
-          _statusMessage =
-              'Barcode expired after 2 minutes for security. Confirm again for a fresh one.';
-        });
-      } else {
-        setState(() => _remainingSec = left);
-      }
-    });
+    _syncCountdownFromSession();
   }
 
-  Future<void> _revokeSession() async {
+  Future<void> _disconnect() async {
     _tickTimer?.cancel();
-    await _service.stopSession();
+    await _sync.disconnect();
     if (!mounted) return;
     setState(() {
-      _session = null;
-      _stage = _LinkViewStage.gate;
-      _statusMessage = 'Barcode revoked and local Wi-Fi server stopped.';
+      _statusMessage = 'Live sync disconnected and session key cleared.';
     });
   }
 
@@ -184,45 +202,37 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
       return;
     }
 
-    // Direct local Wi-Fi QR -> sync immediately without extra typing!
+    // Direct local Wi-Fi QR -> immediately push & two-way merge!
     if (parsed.origin != null && parsed.origin!.startsWith('http://')) {
       setState(() {
-        _starting = true;
+        _busy = true;
         _statusMessage = null;
       });
       try {
         final state = context.read<AppState>();
-        final res = await LinkService.pullFromDevice(scanned, state);
+        await _sync.connectAndSync(scanned, state);
         if (!mounted) return;
-        await _service.stopSession();
-        _tickTimer?.cancel();
-        setState(() {
-          _starting = false;
-          _syncResult = res;
-          _session = null;
-          _stage = _LinkViewStage.synced;
-        });
+        setState(() => _busy = false);
       } catch (e) {
         if (!mounted) return;
         setState(() {
-          _starting = false;
+          _busy = false;
           _statusMessage = e.toString().replaceFirst('FormatException: ', '');
         });
       }
       return;
     }
 
-    // Web/app QR scanned -> show clean pairing dialog with scanned URL prefilled.
     await _showPullDialog(initialText: scanned);
   }
 
   Future<void> _showPullDialog({String initialText = ''}) async {
     final ctrl = TextEditingController(text: initialText);
     String? error;
-    bool busy = false;
+    bool sheetBusy = false;
     final state = context.read<AppState>();
 
-    final result = await showModalBottomSheet<SyncResult>(
+    final connected = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -241,14 +251,14 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Connect to another device',
+                    'Connect & Sync Two-Way',
                     style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Paste the Direct Wi-Fi Link shown on your other QuellGram device. Your local hidden notes are always preserved.',
+                    'Paste the Direct Wi-Fi Link from your laptop. Your phone data is safely merged (never wiped) and auto-sync stays ON.',
                     style: Theme.of(ctx).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 14),
@@ -257,7 +267,7 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
                     autofocus: true,
                     maxLines: 2,
                     decoration: const InputDecoration(
-                      labelText: 'Local Wi-Fi pairing URL',
+                      labelText: 'Laptop Wi-Fi pairing URL',
                       hintText: 'http://192.168.1.24:48210/#pair=1&code=...',
                       prefixIcon: Icon(Icons.wifi_rounded),
                     ),
@@ -274,23 +284,20 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
                   ],
                   const SizedBox(height: 16),
                   FilledButton.icon(
-                    onPressed: busy
+                    onPressed: sheetBusy
                         ? null
                         : () async {
                             setSheet(() {
-                              busy = true;
+                              sheetBusy = true;
                               error = null;
                             });
                             try {
-                              final res = await LinkService.pullFromDevice(
-                                ctrl.text,
-                                state,
-                              );
-                              if (ctx.mounted) Navigator.pop(ctx, res);
+                              await _sync.connectAndSync(ctrl.text, state);
+                              if (ctx.mounted) Navigator.pop(ctx, true);
                             } catch (e) {
                               if (ctx.mounted) {
                                 setSheet(() {
-                                  busy = false;
+                                  sheetBusy = false;
                                   error = e
                                       .toString()
                                       .replaceFirst('FormatException: ', '');
@@ -298,19 +305,19 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
                               }
                             }
                           },
-                    icon: busy
+                    icon: sheetBusy
                         ? const SizedBox(
                             width: 16,
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.sync_rounded),
-                    label: Text(busy ? 'Syncing…' : 'Sync now'),
+                    label: Text(sheetBusy ? 'Syncing…' : 'Connect & Sync'),
                   ),
                   if (isLiveQrScannerSupported) ...[
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
-                      onPressed: busy
+                      onPressed: sheetBusy
                           ? null
                           : () {
                               Navigator.pop(ctx);
@@ -329,15 +336,7 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
     );
 
     ctrl.dispose();
-    if (result != null && mounted) {
-      await _service.stopSession();
-      _tickTimer?.cancel();
-      setState(() {
-        _syncResult = result;
-        _session = null;
-        _stage = _LinkViewStage.synced;
-      });
-    }
+    if (connected == true && mounted) setState(() {});
   }
 
   @override
@@ -359,11 +358,18 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
       appBar: AppBar(
         title: const Text('Link a Device'),
         actions: [
-          if (_stage == _LinkViewStage.active)
-            IconButton(
-              tooltip: 'Revoke barcode',
-              icon: const Icon(Icons.close_rounded),
-              onPressed: _revokeSession,
+          if (_stage != _LinkViewStage.gate)
+            TextButton.icon(
+              onPressed: _disconnect,
+              icon: const Icon(
+                Icons.link_off_rounded,
+                size: 18,
+                color: Color(0xFFE05E63),
+              ),
+              label: const Text(
+                'Stop Sync',
+                style: TextStyle(color: Color(0xFFE05E63)),
+              ),
             ),
         ],
       ),
@@ -397,15 +403,17 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
                       primaryBg,
                       primaryFg,
                     ),
-                  _LinkViewStage.active => _buildActiveSessionCard(
+                  _LinkViewStage.hosting => _buildHostingCard(
                       theme,
                       isDark,
                       animate,
                       primaryBg,
                       primaryFg,
                     ),
-                  _LinkViewStage.synced => _buildSyncedCard(
+                  _LinkViewStage.connected => _buildConnectedCard(
                       theme,
+                      isDark,
+                      animate,
                       primaryBg,
                       primaryFg,
                     ),
@@ -458,7 +466,7 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
                     ),
                   ),
                 ),
-                const GroveLogo(size: 56),
+                const QuietGramLogo(size: 56),
               ],
             ),
           ),
@@ -470,9 +478,9 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
               borderRadius: BorderRadius.circular(99),
             ),
             child: Text(
-              'LOCAL-ONLY · ZERO CLOUD',
+              'TWO-WAY AUTO-SYNC · ZERO CLOUD',
               style: theme.textTheme.labelSmall?.copyWith(
-                letterSpacing: 1.1,
+                letterSpacing: 1.0,
                 fontWeight: FontWeight.w700,
                 color: isDark ? GroveTheme.brandBeige : GroveTheme.brandGreen,
               ),
@@ -489,7 +497,7 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
           ),
           const SizedBox(height: 10),
           Text(
-            'No barcode exists yet. Confirming creates a temporary 256-bit key on this device that expires in 2 minutes.',
+            'On your laptop, tap "Yes, generate barcode". On your phone (with your notes & habits), tap "Scan barcode / QR" — both devices merge safely and stay live-synced.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -515,10 +523,10 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
             ),
           ],
           const SizedBox(height: 18),
-          _bullet(theme, 'Encrypted 256-bit session key, never sent to a cloud'),
-          _bullet(theme, 'Auto-expires in 2 minutes and revokes instantly'),
-          _bullet(theme, 'Hidden notes never leave this device'),
-          _bullet(theme, 'Works across Android, Windows, macOS, and iOS'),
+          _bullet(theme, 'Phone pushes its notes & habits to laptop — never wiped'),
+          _bullet(theme, 'Tick on laptop → updates mobile; tick on mobile → updates laptop'),
+          _bullet(theme, 'Auto-saves locally in SQLite with zero cloud servers'),
+          _bullet(theme, 'Hidden notes never leave either device'),
           const SizedBox(height: 22),
           SizedBox(
             width: double.infinity,
@@ -529,11 +537,17 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
                 foregroundColor: primaryFg,
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
-              onPressed: _starting ? null : _openScanner,
-              icon: const Icon(Icons.qr_code_scanner_rounded),
-              label: const Text(
-                'Scan barcode / QR',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              onPressed: _busy ? null : _openScanner,
+              icon: _busy
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.qr_code_scanner_rounded),
+              label: Text(
+                _busy ? 'Syncing devices…' : 'Scan barcode / QR',
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -545,17 +559,11 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
-              onPressed: _starting ? null : _confirmAndGenerate,
-              icon: _starting
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.qr_code_2_rounded),
-              label: Text(
-                _starting ? 'Preparing barcode…' : 'Yes, generate barcode',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+              onPressed: _busy ? null : _confirmAndGenerate,
+              icon: const Icon(Icons.qr_code_2_rounded),
+              label: const Text(
+                'Yes, generate barcode',
+                style: TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -600,22 +608,25 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
     );
   }
 
-  Widget _buildActiveSessionCard(
+  Widget _buildHostingCard(
     ThemeData theme,
     bool isDark,
     bool animate,
     Color primaryBg,
     Color primaryFg,
   ) {
-    final session = _session!;
+    final session = _sync.hostSession!;
     final hasLan = session.lanQrPayload != null;
     final payload = (_useDirectWifiQr && hasLan)
         ? session.lanQrPayload!
         : session.webQrPayload;
     final mm = (_remainingSec ~/ 60).toString();
     final ss = (_remainingSec % 60).toString().padLeft(2, '0');
-    final progress = (_remainingSec / LinkService.sessionDuration.inSeconds)
-        .clamp(0.0, 1.0);
+    final progress = session.isPaired
+        ? 1.0
+        : (_remainingSec / LinkService.sessionDuration.inSeconds)
+            .clamp(0.0, 1.0);
+    final res = _sync.lastResult;
 
     return Container(
       key: const ValueKey('link_active'),
@@ -624,7 +635,10 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
         color: isDark ? const Color(0xFF0E1812) : theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: GroveTheme.brandBeige.withValues(alpha: isDark ? 0.34 : 0.45),
+          color: (session.isPaired
+                  ? const Color(0xFF4FC07B)
+                  : GroveTheme.brandBeige)
+              .withValues(alpha: isDark ? 0.42 : 0.55),
         ),
       ),
       child: Column(
@@ -650,7 +664,9 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'Waiting for scan · $mm:$ss',
+                  session.isPaired
+                      ? 'Live Sync ON · Auto-saving'
+                      : 'Waiting for scan · $mm:$ss',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelLarge?.copyWith(
@@ -661,17 +677,26 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
               ),
             ],
           ),
+          if (session.isPaired && res != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Synced: ${res.habits} habits · ${res.marks} marks · ${res.notes} notes · ${res.sessions} focus sessions',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
-          // Smooth countdown ring framing the crisp QR code
           SizedBox(
             width: 248,
             height: 248,
             child: CustomPaint(
               painter: _CountdownRingPainter(
                 progress: progress,
-                trackColor: theme.colorScheme.outlineVariant
-                    .withValues(alpha: 0.35),
-                arcColor: progress > 0.25
+                trackColor:
+                    theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
+                arcColor: session.isPaired || progress > 0.25
                     ? const Color(0xFF4FC07B)
                     : const Color(0xFFE8B94B),
               ),
@@ -739,9 +764,9 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
           ],
           const SizedBox(height: 12),
           Text(
-            _useDirectWifiQr && hasLan
-                ? 'Same Wi-Fi: scan with your phone camera or paste the link in QuellGram on another device to sync live.'
-                : 'Scan with your phone camera to open QuellGram if installed, or the web companion with Sync ON.',
+            session.isPaired
+                ? 'You can safely close this screen — live two-way auto-sync stays active in the background!'
+                : 'Scan this Wi-Fi barcode with your phone (holding your notes & habits). Everything merges both ways and auto-saves.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -758,19 +783,19 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
                   backgroundColor: primaryBg,
                   foregroundColor: primaryFg,
                 ),
-                onPressed: _confirmAndGenerate,
-                icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('Regenerate'),
+                onPressed: session.isPaired
+                    ? () => Navigator.of(context).pop()
+                    : _confirmAndGenerate,
+                icon: Icon(
+                  session.isPaired ? Icons.check_rounded : Icons.refresh_rounded,
+                  size: 18,
+                ),
+                label: Text(session.isPaired ? 'Keep Syncing' : 'Regenerate'),
               ),
               OutlinedButton.icon(
                 onPressed: _openScanner,
                 icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
                 label: const Text('Scan QR'),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => _showPullDialog(),
-                icon: const Icon(Icons.wifi_find_rounded, size: 18),
-                label: const Text('Paste Link'),
               ),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
@@ -779,9 +804,113 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
                     color: const Color(0xFFE05E63).withValues(alpha: 0.45),
                   ),
                 ),
-                onPressed: _revokeSession,
+                onPressed: _disconnect,
                 icon: const Icon(Icons.stop_circle_outlined, size: 18),
                 label: const Text('Revoke'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildConnectedCard(
+    ThemeData theme,
+    bool isDark,
+    bool animate,
+    Color primaryBg,
+    Color primaryFg,
+  ) {
+    final peer = _sync.connectedPeer!;
+    final res = _sync.lastResult;
+    return Container(
+      key: const ValueKey('link_connected'),
+      padding: const EdgeInsets.all(26),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF0E1812) : theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFF4FC07B).withValues(alpha: 0.5),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const PhoenixMascot(pose: PhoenixPose.full, size: 72),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedBuilder(
+                animation: _pulseCtrl,
+                builder: (_, __) => Opacity(
+                  opacity: animate ? 0.5 + 0.5 * _pulseCtrl.value : 1.0,
+                  child: const Icon(
+                    Icons.sync_rounded,
+                    color: Color(0xFF4FC07B),
+                    size: 20,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Text(
+                'Live Two-Way Sync ON',
+                style: TextStyle(
+                  color: Color(0xFF4FC07B),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Paired with ${peer.code}',
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (res != null)
+            Text(
+              '${res.habits} habits & tasks · ${res.marks} marks · ${res.notes} notes · ${res.sessions} focus sessions merged safely.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          const SizedBox(height: 8),
+          Text(
+            'Every tick, habit, note, and Pomodoro edit now auto-saves and mirrors live on both devices over Wi-Fi. Hidden notes stay private.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 22),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            alignment: WrapAlignment.center,
+            children: [
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: primaryBg,
+                  foregroundColor: primaryFg,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Done (Keep Syncing)'),
+              ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFFE05E63),
+                  side: BorderSide(
+                    color: const Color(0xFFE05E63).withValues(alpha: 0.45),
+                  ),
+                ),
+                onPressed: _disconnect,
+                icon: const Icon(Icons.link_off_rounded, size: 18),
+                label: const Text('Disconnect'),
               ),
             ],
           ),
@@ -799,7 +928,8 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        color:
+            theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
@@ -841,68 +971,6 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
       ),
     );
   }
-
-  Widget _buildSyncedCard(
-    ThemeData theme,
-    Color primaryBg,
-    Color primaryFg,
-  ) {
-    final res = _syncResult!;
-    return Container(
-      key: const ValueKey('link_synced'),
-      padding: const EdgeInsets.all(26),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: const Color(0xFF4FC07B).withValues(alpha: 0.45),
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const PhoenixMascot(pose: PhoenixPose.full, size: 72),
-          const SizedBox(height: 12),
-          const Icon(
-            Icons.verified_rounded,
-            size: 40,
-            color: Color(0xFF4FC07B),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Devices synced cleanly',
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${res.habits} habits & tasks · ${res.marks} marks · ${res.notes} notes · ${res.sessions} focus sessions.',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Your local hidden notes were preserved safely.',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: 22),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: primaryBg,
-              foregroundColor: primaryFg,
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 13),
-            ),
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Done'),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _CountdownRingPainter extends CustomPainter {
@@ -926,23 +994,26 @@ class _CountdownRingPainter extends CustomPainter {
       size.height - stroke * 2,
     );
     final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(24));
-    final trackPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..color = trackColor;
-    canvas.drawRRect(rrect, trackPaint);
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = trackColor,
+    );
 
     final path = Path()..addRRect(rrect);
     final metrics = path.computeMetrics().toList();
     if (metrics.isEmpty) return;
     final metric = metrics.first;
-    final extract = metric.extractPath(0, math.max(0.01, metric.length * progress));
-    final arcPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round
-      ..color = arcColor;
-    canvas.drawPath(extract, arcPaint);
+    canvas.drawPath(
+      metric.extractPath(0, math.max(0.01, metric.length * progress)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round
+        ..color = arcColor,
+    );
   }
 
   @override
