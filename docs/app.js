@@ -394,7 +394,7 @@
       lead: 'Download the APK directly from our GitHub release and sideload it in under a minute.',
       url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-release.apk',
       dlLabel: 'Download APK',
-      sha: 'e63568b9eaa67e9e1d5231db5bcfa6626d6b5aaa85a96c2046958ff1c74fc7d5',
+      sha: '87e6cfd89f5aa377b29379e589419ad4577be8e8dc512d8a560f4b03fd69600e',
       steps: [
         ['Download the APK file.', ' Tap "Download APK" and wait for QuellGram-release.apk to finish downloading.'],
         ['Open the downloaded file', ' from your browser Downloads bar or your phone’s Files app.'],
@@ -409,7 +409,7 @@
       lead: 'Windows uses a portable .zip folder — not an APK. Never run QuellGram.exe from inside the unextracted ZIP, or Windows will report missing DLL files.',
       url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-windows-x64.zip',
       dlLabel: 'Download ZIP',
-      sha: '51a5b085321212b51d04d417d73b9f46866c1869112f5d1c4aadf6c070e50105',
+      sha: 'cee0f98c45846086ed39389ed053d88db1c908361b097230022a5d68e04cf105',
       cmdLabel: 'One-line PowerShell install & launch',
       cmd: WINDOWS_PS_CMD,
       steps: [
@@ -426,7 +426,7 @@
       lead: 'Unzip the macOS release archive, move the app bundle to Applications, and approve it once in Gatekeeper.',
       url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-macos.zip',
       dlLabel: 'Download ZIP',
-      sha: '4df7239f9b1bd18f0e3eecc2dea6304d542194279de09832bf5a3f8d0b41e18d',
+      sha: 'c1f2c836fb453766e5416bc276072eb80f191c6fa1ebd50fcab0705cec0f0871',
       cmdLabel: 'Optional Terminal fix (if macOS says damaged)',
       cmd: 'xattr -dr com.apple.quarantine "/Applications/QuellGram.app"',
       steps: [
@@ -443,7 +443,7 @@
       lead: 'iPhones and iPads require apps to be signed with an Apple ID before opening. Use a trusted sideloading tool or Xcode.',
       url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-ios-unsigned.ipa',
       dlLabel: 'Download IPA',
-      sha: 'e7fd451ba6d57efae6925544f8bd910b65d9d77687295f26bccd69a6a271cc80',
+      sha: 'c7ea54cfcfa6e59cf26b3a78d90e3c66cfdc00db5ca3ba0d1951d9ffd1fd8c2a',
       steps: [
         ['Download QuellGram-ios-unsigned.ipa', ' to a Mac or Windows PC (or directly to Files on your iPhone).'],
         ['Install via AltStore or Sideloadly:', ' connect your iPhone, sign in with your own Apple ID inside the tool, and select the downloaded IPA to sign and install it.'],

@@ -62,10 +62,10 @@ All binaries are compiled automatically on GitHub Actions with verifiable SHA-25
 
 | Platform | File | Size | SHA-256 | Notes |
 | :--- | :--- | :---: | :--- | :--- |
-| **Android** | [`QuellGram-release.apk`](https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-release.apk) | `65.5 MiB` | `e63568b9eaa67e9e1d5231db5bcfa6626d6b5aaa85a96c2046958ff1c74fc7d5` | Direct APK (debug keystore) |
-| **Windows (x64)** | [`QuellGram-windows-x64.zip`](https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-windows-x64.zip) | `16.5 MiB` | `51a5b085321212b51d04d417d73b9f46866c1869112f5d1c4aadf6c070e50105` | Portable ZIP (not APK); VC++ DLLs bundled |
-| **macOS** | [`QuellGram-macos.zip`](https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-macos.zip) | `26.4 MiB` | `4df7239f9b1bd18f0e3eecc2dea6304d542194279de09832bf5a3f8d0b41e18d` | Unzip & move `QuellGram.app` to Applications |
-| **iOS (unsigned)** | [`QuellGram-ios-unsigned.ipa`](https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-ios-unsigned.ipa) | `13.5 MiB` | `e7fd451ba6d57efae6925544f8bd910b65d9d77687295f26bccd69a6a271cc80` | Sideload with AltStore, Sideloadly, or Xcode |
+| **Android** | [`QuellGram-release.apk`](https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-release.apk) | `65.5 MiB` | `87e6cfd89f5aa377b29379e589419ad4577be8e8dc512d8a560f4b03fd69600e` | Direct APK (debug keystore) |
+| **Windows (x64)** | [`QuellGram-windows-x64.zip`](https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-windows-x64.zip) | `16.5 MiB` | `cee0f98c45846086ed39389ed053d88db1c908361b097230022a5d68e04cf105` | Portable ZIP (not APK); VC++ DLLs bundled |
+| **macOS** | [`QuellGram-macos.zip`](https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-macos.zip) | `26.4 MiB` | `c1f2c836fb453766e5416bc276072eb80f191c6fa1ebd50fcab0705cec0f0871` | Unzip & move `QuellGram.app` to Applications |
+| **iOS (unsigned)** | [`QuellGram-ios-unsigned.ipa`](https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-ios-unsigned.ipa) | `13.5 MiB` | `c7ea54cfcfa6e59cf26b3a78d90e3c66cfdc00db5ca3ba0d1951d9ffd1fd8c2a` | Sideload with AltStore, Sideloadly, or Xcode |
 
 Each download also has a matching `.sha256` file on the [v2.0.0 Release page](https://github.com/Zolcai/QuellGram/releases/tag/v2.0.0).
 
