@@ -1,6 +1,6 @@
 # Quiet Gram
 
-Quiet Gram is a fully offline Android productivity app built with Flutter. All data stays on the device with no accounts, ads, analytics, cloud sync, or AI features.
+Quiet Gram is a fully offline productivity app built with Flutter (Android, Windows, macOS, and unsigned iOS). All data stays on the device with no accounts, ads, analytics, cloud sync, or AI features.
 
 ## Screenshots
 
@@ -71,6 +71,22 @@ flutter pub get
 flutter analyze --no-fatal-infos
 flutter test --timeout=30s
 ```
+
+## Windows Quick Install & Launch
+
+After downloading `QuietGram-windows-x64.zip` from [Releases](https://github.com/Zolcai/QuiteGram/releases), open **PowerShell** and run:
+
+```powershell
+$z = Get-Item "$HOME\Downloads\QuietGram-windows-x64*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1; Unblock-File $z; Remove-Item "$env:LOCALAPPDATA\QuietGram" -Recurse -Force -ErrorAction SilentlyContinue; Expand-Archive $z "$env:LOCALAPPDATA\QuietGram" -Force; $exe = Get-ChildItem "$env:LOCALAPPDATA\QuietGram" -Filter "QuietGram.exe" -Recurse | Select-Object -First 1; Start-Process $exe.FullName -WorkingDirectory $exe.DirectoryName
+```
+
+To re-open it later:
+
+```powershell
+$exe = Get-ChildItem "$env:LOCALAPPDATA\QuietGram" -Filter "QuietGram.exe" -Recurse | Select-Object -First 1; Start-Process $exe.FullName -WorkingDirectory $exe.DirectoryName
+```
+
+See [docs/WINDOWS_INSTALL.md](docs/WINDOWS_INSTALL.md) for manual extract steps, troubleshooting, and [`scripts/windows/Install-QuietGram.ps1`](scripts/windows/Install-QuietGram.ps1) (creates a Desktop shortcut automatically).
 
 ## Build Release Artifacts
 
