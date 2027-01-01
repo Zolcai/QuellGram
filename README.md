@@ -56,18 +56,18 @@
 
 ---
 
-## Downloads (`v2.0.0`)
+## Downloads (`v2.1.0`)
 
 All binaries are compiled automatically on GitHub Actions with verifiable SHA-256 checksums.
 
 | Platform | File | Size | SHA-256 | Notes |
 | :--- | :--- | :---: | :--- | :--- |
-| **Android** | [`QuellGram-release.apk`](https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-release.apk) | `65.5 MiB` | `87e6cfd89f5aa377b29379e589419ad4577be8e8dc512d8a560f4b03fd69600e` | Direct APK (debug keystore) |
-| **Windows (x64)** | [`QuellGram-windows-x64.zip`](https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-windows-x64.zip) | `16.5 MiB` | `cee0f98c45846086ed39389ed053d88db1c908361b097230022a5d68e04cf105` | Portable ZIP (not APK); VC++ DLLs bundled |
-| **macOS** | [`QuellGram-macos.zip`](https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-macos.zip) | `26.4 MiB` | `c1f2c836fb453766e5416bc276072eb80f191c6fa1ebd50fcab0705cec0f0871` | Unzip & move `QuellGram.app` to Applications |
-| **iOS (unsigned)** | [`QuellGram-ios-unsigned.ipa`](https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-ios-unsigned.ipa) | `13.5 MiB` | `c7ea54cfcfa6e59cf26b3a78d90e3c66cfdc00db5ca3ba0d1951d9ffd1fd8c2a` | Sideload with AltStore, Sideloadly, or Xcode |
+| **Android** | [`QuellGram-release.apk`](https://github.com/Zolcai/QuellGram/releases/download/v2.1.0/QuellGram-release.apk) | `81.2 MiB` | `ac61aa723ef96203d8926ac8e2762c562fd44babd9d945053216a94145b1d2d5` | Direct APK (debug keystore) |
+| **Windows (x64)** | [`QuellGram-windows-x64.zip`](https://github.com/Zolcai/QuellGram/releases/download/v2.1.0/QuellGram-windows-x64.zip) | `16.5 MiB` | `9ffefc54be3b5c0c0603d6b33da9f0552d61e3ed7285d360830d66a23794e208` | Portable ZIP (not APK); VC++ DLLs bundled |
+| **macOS** | [`QuellGram-macos.zip`](https://github.com/Zolcai/QuellGram/releases/download/v2.1.0/QuellGram-macos.zip) | `26.6 MiB` | `2554ad1a1240f9eba6879896d949bedf96fae47d78d423dafe477c8bbb5785f9` | Unzip & move `QuellGram.app` to Applications |
+| **iOS (unsigned)** | [`QuellGram-ios-unsigned.ipa`](https://github.com/Zolcai/QuellGram/releases/download/v2.1.0/QuellGram-ios-unsigned.ipa) | `13.7 MiB` | `8c79b1e1707cfa94bb14d4cef11a1e9c90e6be1182f51ffe9fb3852e35760007` | Sideload with AltStore, Sideloadly, or Xcode |
 
-Each download also has a matching `.sha256` file on the [v2.0.0 Release page](https://github.com/Zolcai/QuellGram/releases/tag/v2.0.0).
+Each download also has a matching `.sha256` file on the [v2.1.0 Release page](https://github.com/Zolcai/QuellGram/releases/tag/v2.1.0).
 
 ---
 
@@ -253,7 +253,7 @@ flutter build macos --release               # macOS
 flutter build ios --release --no-codesign   # Unsigned iOS IPA
 ```
 
-Pushing a version tag (for example `v2.0.0`) or manually triggering `.github/workflows/release.yml` builds all four platforms in parallel and attaches the installers + `.sha256` checksums to the GitHub Release.
+Pushing a version tag (for example `v2.1.0`) or manually triggering `.github/workflows/release.yml` builds all four platforms in parallel and attaches the installers + `.sha256` checksums to the GitHub Release.
 
 ---
 
@@ -288,7 +288,6 @@ Locked and hidden notes are encrypted using a key derived from your PIN. Because
 
 ## Roadmap
 
-- Optional camera QR scanning directly inside Android & iOS builds (alongside paste/deep-link sync)
 - Automatic encrypted `.grove` backup reminders
 - Windows local toast notifications for Pomodoro completions
 - Signed Play Store & notarized desktop installers

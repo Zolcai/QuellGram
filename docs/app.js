@@ -389,12 +389,12 @@
 
   var INSTALL_GUIDES = {
     android: {
-      badge: 'Android · APK · 65.5 MiB',
+      badge: 'Android · APK · 81.2 MiB',
       title: 'How to install on Android',
       lead: 'Download the APK directly from our GitHub release and sideload it in under a minute.',
-      url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-release.apk',
+      url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.1.0/QuellGram-release.apk',
       dlLabel: 'Download APK',
-      sha: '87e6cfd89f5aa377b29379e589419ad4577be8e8dc512d8a560f4b03fd69600e',
+      sha: 'ac61aa723ef96203d8926ac8e2762c562fd44babd9d945053216a94145b1d2d5',
       steps: [
         ['Download the APK file.', ' Tap "Download APK" and wait for QuellGram-release.apk to finish downloading.'],
         ['Open the downloaded file', ' from your browser Downloads bar or your phone’s Files app.'],
@@ -407,9 +407,9 @@
       badge: 'Windows x64 · ZIP (not APK) · 16.5 MiB',
       title: 'How to install on Windows',
       lead: 'Windows uses a portable .zip folder — not an APK. Never run QuellGram.exe from inside the unextracted ZIP, or Windows will report missing DLL files.',
-      url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-windows-x64.zip',
+      url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.1.0/QuellGram-windows-x64.zip',
       dlLabel: 'Download ZIP',
-      sha: 'cee0f98c45846086ed39389ed053d88db1c908361b097230022a5d68e04cf105',
+      sha: '9ffefc54be3b5c0c0603d6b33da9f0552d61e3ed7285d360830d66a23794e208',
       cmdLabel: 'One-line PowerShell install & launch',
       cmd: WINDOWS_PS_CMD,
       steps: [
@@ -421,12 +421,12 @@
       tip: 'SmartScreen note: If Windows Defender SmartScreen shows "Windows protected your PC" for an unsigned open release, click "More info" → "Run anyway". Visual C++ runtime DLLs are already bundled inside.',
     },
     macos: {
-      badge: 'macOS · ZIP · 26.4 MiB',
+      badge: 'macOS · ZIP · 26.6 MiB',
       title: 'How to install on macOS',
       lead: 'Unzip the macOS release archive, move the app bundle to Applications, and approve it once in Gatekeeper.',
-      url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-macos.zip',
+      url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.1.0/QuellGram-macos.zip',
       dlLabel: 'Download ZIP',
-      sha: 'c1f2c836fb453766e5416bc276072eb80f191c6fa1ebd50fcab0705cec0f0871',
+      sha: '2554ad1a1240f9eba6879896d949bedf96fae47d78d423dafe477c8bbb5785f9',
       cmdLabel: 'Optional Terminal fix (if macOS says damaged)',
       cmd: 'xattr -dr com.apple.quarantine "/Applications/QuellGram.app"',
       steps: [
@@ -438,12 +438,12 @@
       tip: 'Why this prompt appears: This build is not notarized with a paid Apple Developer certificate. You can verify the file integrity using the SHA-256 checksum below.',
     },
     ios: {
-      badge: 'iOS · Unsigned IPA · 13.5 MiB',
+      badge: 'iOS · Unsigned IPA · 13.7 MiB',
       title: 'How to install on iOS',
       lead: 'iPhones and iPads require apps to be signed with an Apple ID before opening. Use a trusted sideloading tool or Xcode.',
-      url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-ios-unsigned.ipa',
+      url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.1.0/QuellGram-ios-unsigned.ipa',
       dlLabel: 'Download IPA',
-      sha: 'c7ea54cfcfa6e59cf26b3a78d90e3c66cfdc00db5ca3ba0d1951d9ffd1fd8c2a',
+      sha: '8c79b1e1707cfa94bb14d4cef11a1e9c90e6be1182f51ffe9fb3852e35760007',
       steps: [
         ['Download QuellGram-ios-unsigned.ipa', ' to a Mac or Windows PC (or directly to Files on your iPhone).'],
         ['Install via AltStore or Sideloadly:', ' connect your iPhone, sign in with your own Apple ID inside the tool, and select the downloaded IPA to sign and install it.'],
