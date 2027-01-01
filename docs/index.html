@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiet Gram — Offline Habits, Notes & Focus</title>
+  <meta name="description" content="Quiet Gram is a free, fully offline productivity app for Android, Windows, macOS, and iOS. Link devices over local Wi-Fi with a QR code — no accounts, no cloud, no ads.">
+  <link rel="icon" type="image/jpeg" href="assets/quiet_gram_logo.jpg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <img src="assets/quiet_gram_logo.jpg" alt="Quiet Gram logo">
+        <span>Quiet Gram</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#link-device">Link Device</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#features">Sections</a>
+        <a href="#downloads" class="nav-cta">Download v1.0.0</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Offline-first productivity</span>
+          <h1>A quiet place for habits, notes, and focus.</h1>
+          <p class="hero-lead">
+            Track daily habits, write encrypted notes, and focus with a mechanical flip clock.
+            All data stays on your device — zero accounts, zero cloud servers, zero ads, and no AI.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#downloads">Download for your device</a>
+            <a class="btn" href="#how-to-link">How to link devices</a>
+          </div>
+          <div class="platform-strip">
+            <span><strong>Android</strong> APK</span>
+            <span><strong>Windows</strong> x64 ZIP</span>
+            <span><strong>macOS</strong> Universal/App</span>
+            <span><strong>iOS</strong> Unsigned IPA</span>
+          </div>
+        </div>
+
+        <aside class="link-card" id="link-device" aria-label="Link a device">
+          <div class="link-tabs" role="tablist">
+            <button class="link-tab" role="tab" aria-selected="true" data-tab="scan">Scan QR</button>
+            <button class="link-tab" role="tab" aria-selected="false" data-tab="connect">Connect IP</button>
+            <button class="link-tab" role="tab" aria-selected="false" data-tab="backup">Local Preview</button>
+          </div>
+
+          <div class="link-body">
+            <div class="link-pane active" data-pane="scan">
+              <div class="qr-frame" id="qr-container" aria-live="polite"></div>
+              <div class="qr-meta">
+                <span>Refreshes in <strong class="qr-timer" id="qr-timer">2:00</strong></span>
+                <button class="btn btn-sm" id="btn-refresh-qr" type="button">Refresh QR</button>
+              </div>
+              <div class="code-row">
+                <div>
+                  <span class="code-label">Pairing code</span>
+                  <span class="code-value" id="pair-code">QG-----</span>
+                </div>
+                <button class="btn btn-sm" id="btn-copy-code" type="button">Copy code</button>
+              </div>
+              <div class="code-row">
+                <div>
+                  <span class="code-label">Pairing URI</span>
+                  <span class="code-value" style="font-size:11.5px;letter-spacing:0;" id="pair-uri-short">quietgram://pair</span>
+                </div>
+                <button class="btn btn-sm" id="btn-copy-uri" type="button">Copy URI</button>
+              </div>
+              <p class="link-caption">
+                Open <strong>Quiet Gram</strong> on your phone → three-dot menu (<strong>⋮</strong>) → <strong>Link a Device</strong> to pair over the same Wi-Fi.
+                The QR payload uses a fresh 256-bit local key every 2 minutes.
+              </p>
+            </div>
+
+            <div class="link-pane" data-pane="connect">
+              <label class="field-label" for="lan-url">Phone's local Wi-Fi link URL</label>
+              <input
+                class="field-input"
+                id="lan-url"
+                type="text"
+                placeholder="http://192.168.1.24:48210/#key=..."
+                autocomplete="off"
+                spellcheck="false">
+              <button class="btn btn-primary" id="btn-open-lan" type="button" style="width:100%;">
+                Open linked session
+              </button>
+              <p class="link-caption">
+                When your phone starts <strong>Share this device</strong>, it displays a local
+                <code>http://192.168.x.x</code> address. Opening it connects your browser directly
+                to your phone on the same Wi-Fi with zero cloud servers and no mixed-content blocks.
+              </p>
+              <div class="inline-status" id="lan-status" hidden></div>
+            </div>
+
+            <div class="link-pane" data-pane="backup">
+              <label class="dropzone" for="backup-file">
+                <strong>Choose an exported .json or .grove file</strong>
+                <span class="dropzone-sub">Read locally in your browser — nothing is uploaded anywhere.</span>
+                <input id="backup-file" type="file" accept=".json,.grove,.txt">
+              </label>
+              <button class="btn" id="btn-load-sample" type="button" style="width:100%;">
+                Load sample workspace preview
+              </button>
+              <p class="link-caption">
+                Encrypted <code>.grove</code> backups unlock inside the native Android, Windows, macOS,
+                and iOS apps using your PIN. Unencrypted JSON previews open directly below.
+              </p>
+              <div class="inline-status" id="backup-status" hidden></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="wrap">
+        <div class="companion-panel" id="companion-panel" aria-live="polite">
+          <div class="companion-head">
+            <h3 id="companion-title">Browser Companion Preview</h3>
+            <button class="btn btn-sm" id="btn-close-companion" type="button">Close</button>
+          </div>
+          <div class="companion-cols" id="companion-cols"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="how-to-link">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>How to link your phone &amp; laptop</h2>
+          <p>Like WhatsApp Web, built strictly for your own devices on the same Wi-Fi or mobile hotspot.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-num">STEP 01</div>
+            <h3>Open the three-dot menu</h3>
+            <p>On Android, iOS, Windows, or macOS, open <strong>⋮</strong> in To-Do, Notes, or Progress and tap <strong>Link a Device</strong>.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">STEP 02</div>
+            <h3>Scan the QR code</h3>
+            <p>Display the auto-generated QR code on your laptop website or desktop app, then scan it from your phone (or paste the pairing code).</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">STEP 03</div>
+            <h3>Load your exact data</h3>
+            <p>Your habits, marks, tracker notes, Pomodoro history, categories, and settings sync directly between devices with AES-256-GCM encryption.</p>
+          </article>
+        </div>
+
+        <div class="honest-note">
+          <strong>Privacy note:</strong> Because Quiet Gram has no cloud servers, direct QR pairing works over the same Wi-Fi or phone hotspot.
+          This free static site generates your session QR code locally inside your browser and never sends data to any third-party server.
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-alt" id="status-system">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>One status system everywhere</h2>
+          <p>To-Do and Monthly Tracker share the same habits and marks. Change one and the other updates immediately.</p>
+        </div>
+
+        <div class="status-ledger">
+          <div class="status-cell">
+            <span class="glyph glyph-done" aria-hidden="true">&#10003;</span>
+            <h3>Green tick — Done</h3>
+            <p>Completed for the day. Counts in your completion percentage.</p>
+          </div>
+          <div class="status-cell">
+            <span class="glyph glyph-cross" aria-hidden="true">&times;</span>
+            <h3>Red cross — Not done</h3>
+            <p>Cancelled or missed. Counts in the denominator.</p>
+          </div>
+          <div class="status-cell">
+            <span class="glyph glyph-skip" aria-hidden="true">&minus;</span>
+            <h3>Yellow dash — Skip today</h3>
+            <p>Rest day or planned skip. Excluded from your score.</p>
+          </div>
+          <div class="status-cell">
+            <span class="glyph glyph-postpone" aria-hidden="true">&bull;</span>
+            <h3>Blue dot — Repeat next day</h3>
+            <p>Carries over once to tomorrow (max 2 stacked). Triggers only if left selected.</p>
+          </div>
+        </div>
+
+        <p class="formula-note">
+          Score formula: <code>Done / (Done + Not done + Unmarked past)</code> — skipped, postponed, and future entries are excluded.
+        </p>
+      </div>
+    </section>
+
+    <section class="band" id="screenshots">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Real app screenshots</h2>
+          <p>Captured directly from the Quiet Gram Flutter app. Click any image to view it full size.</p>
+        </div>
+
+        <figure class="shot-wide" data-caption="Monthly Habit Tracker (Landscape) — MO-SU headers, 100% flame feather, monthly report, notes, and Phoenix art">
+          <img src="screenshots/04_tracker.png" alt="Quiet Gram Monthly Habit Tracker in landscape">
+          <figcaption><strong>Monthly Habit Tracker</strong><span>Landscape layout · Auto-synced with To-Do</span></figcaption>
+        </figure>
+
+        <div class="shots-grid">
+          <figure class="shot-card" data-caption="Loading screen — 3-second sky-rise Phoenix animation revealing the exact Quiet Gram logo">
+            <img src="screenshots/01_splash.png" alt="Quiet Gram loading screen">
+            <figcaption><strong>Loading Screen</strong><span>Tap to skip</span></figcaption>
+          </figure>
+          <figure class="shot-card" data-caption="First-time tutorial — 7 unique animated steps including an interactive status practice circle">
+            <img src="screenshots/02_tutorial.png" alt="Quiet Gram first-time tutorial">
+            <figcaption><strong>Beginner Tutorial</strong><span>Shown once</span></figcaption>
+          </figure>
+          <figure class="shot-card" data-caption="To-Do List — MO-SU day strip, optional time badges sorted chronologically, postponed carry-over">
+            <img src="screenshots/03_todo.png" alt="Quiet Gram To-Do List">
+            <figcaption><strong>To-Do List</strong><span>Timed &amp; synced</span></figcaption>
+          </figure>
+          <figure class="shot-card" data-caption="Notes — categories, pinning with Phoenix feather, rich text editor, trash restore, and encrypted lock">
+            <img src="screenshots/05_notes.png" alt="Quiet Gram Notes">
+            <figcaption><strong>Notes</strong><span>Lock &amp; hide</span></figcaption>
+          </figure>
+          <figure class="shot-card" data-caption="Pomodoro — mechanical 3D split-flap flip clock, 4 focus modes, custom photo themes, pure-focus landscape">
+            <img src="screenshots/06_pomodoro.png" alt="Quiet Gram Pomodoro flip clock">
+            <figcaption><strong>Pomodoro</strong><span>3D flip clock</span></figcaption>
+          </figure>
+          <figure class="shot-card" data-caption="Monthly Progress — growing Phoenix stages, focus hours, daily & monthly completion charts">
+            <img src="screenshots/07_progress.png" alt="Quiet Gram Monthly Progress">
+            <figcaption><strong>Monthly Progress</strong><span>Charts &amp; stages</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-alt" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Five focused sections</h2>
+          <p>Dark theme by default, light theme option, per-section colour wheel, and readable text contrast everywhere.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-item">
+            <div class="feature-kicker">01 · Daily</div>
+            <h3>To-Do List</h3>
+            <p>Habits and tasks with optional time badges sorted chronologically, repeat schedules (daily, MO-FR, weekly MO-SU, monthly, once), searchable MDI icon picker, filter, calendar jump, and one-tap Mark all done.</p>
+          </article>
+          <article class="feature-item">
+            <div class="feature-kicker">02 · Consistency</div>
+            <h3>Monthly Tracker</h3>
+            <p>Fixed habit column while exact month dates (28–31, leap years) scroll sideways. Portrait and landscape layouts, split cells for postponed days, flame feather at 100%, monthly report, notes, and motto.</p>
+          </article>
+          <article class="feature-item">
+            <div class="feature-kicker">03 · Writing</div>
+            <h3>Encrypted Notes</h3>
+            <p>Rich editor with bold, italic, underline, fonts, sizes, alignment, highlight, lists, checklists, and note colours. Categories keep notes on delete. Locked notes hide previews; hidden notes stay out of search.</p>
+          </article>
+          <article class="feature-item">
+            <div class="feature-kicker">04 · Focus</div>
+            <h3>Pomodoro Timer</h3>
+            <p>True 3D split-flap flip clock (MM|SS or HH|MM|SS), defaults 25/5/15, Pomodoro/Stopwatch/Countdown/Intervals modes, tags, history, custom photo theme, notifications, and pure-focus Maximize mode.</p>
+          </article>
+          <article class="feature-item">
+            <div class="feature-kicker">05 · Insight</div>
+            <h3>Monthly Progress</h3>
+            <p>Daily and monthly bar charts, Pomodoro focus totals, editable quote, and a four-stage Phoenix (Ashes, Egg, Chick, Full) reflecting monthly consistency. Three-dot menu holds Theme, Motion, Hidden Notes, and Backup.</p>
+          </article>
+          <article class="feature-item">
+            <div class="feature-kicker">06 · Privacy</div>
+            <h3>Security &amp; Backup</h3>
+            <p>First-use PIN hashed with salted PBKDF2-HMAC-SHA256 wrapping a 256-bit DEK; locked and hidden notes use AES-256-GCM. Export and restore encrypted <code>.grove</code> backups offline anytime.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="downloads">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Download v1.0.0</h2>
+          <p>Free direct builds hosted on GitHub Releases with SHA-256 checksums.</p>
+        </div>
+
+        <div class="download-grid">
+          <article class="dl-card">
+            <div class="dl-top">
+              <h3>Android</h3>
+              <span class="dl-size">63.9 MiB · APK</span>
+            </div>
+            <p class="dl-note">Direct release APK (signed with the default debug keystore).</p>
+            <div class="sha-row">
+              <span title="SHA-256">4dac8d4dbdd5b83525f849eccbef8283118a16bc0e8aa15dc4ad56fd7ab08237</span>
+              <button class="btn btn-sm" type="button" data-copy="4dac8d4dbdd5b83525f849eccbef8283118a16bc0e8aa15dc4ad56fd7ab08237">Copy SHA</button>
+            </div>
+            <a class="btn btn-primary" href="https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-release.apk">Download APK</a>
+          </article>
+
+          <article class="dl-card">
+            <div class="dl-top">
+              <h3>Windows (x64)</h3>
+              <span class="dl-size">16.3 MiB · ZIP</span>
+            </div>
+            <p class="dl-note">Includes bundled Visual C++ runtime DLLs. Extract first or use PowerShell below.</p>
+            <div class="sha-row">
+              <span title="SHA-256">0349fe14e95314ba9588eb3e2590793f3eabafda05869b151675a0271aa630f7</span>
+              <button class="btn btn-sm" type="button" data-copy="0349fe14e95314ba9588eb3e2590793f3eabafda05869b151675a0271aa630f7">Copy SHA</button>
+            </div>
+            <a class="btn btn-primary" href="https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-windows-x64.zip">Download Windows ZIP</a>
+          </article>
+
+          <article class="dl-card">
+            <div class="dl-top">
+              <h3>macOS</h3>
+              <span class="dl-size">25.9 MiB · ZIP</span>
+            </div>
+            <p class="dl-note">Unzip and open <code>Quiet Gram.app</code>. Right-click → Open if Gatekeeper warns.</p>
+            <div class="sha-row">
+              <span title="SHA-256">5c1ad713b91247820dd79011c60a0b9caf012a702a888fc52557bf286e5a0c0f</span>
+              <button class="btn btn-sm" type="button" data-copy="5c1ad713b91247820dd79011c60a0b9caf012a702a888fc52557bf286e5a0c0f">Copy SHA</button>
+            </div>
+            <a class="btn btn-primary" href="https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-macos.zip">Download macOS ZIP</a>
+          </article>
+
+          <article class="dl-card">
+            <div class="dl-top">
+              <h3>iOS (unsigned)</h3>
+              <span class="dl-size">13.3 MiB · IPA</span>
+            </div>
+            <p class="dl-note">Unsigned IPA. Sideload via AltStore / Sideloadly or re-sign in Xcode.</p>
+            <div class="sha-row">
+              <span title="SHA-256">3349605492ae1d706977db71516dbe7bc3ef27289a37874335a873e1b31d3b0d</span>
+              <button class="btn btn-sm" type="button" data-copy="3349605492ae1d706977db71516dbe7bc3ef27289a37874335a873e1b31d3b0d">Copy SHA</button>
+            </div>
+            <a class="btn btn-primary" href="https://github.com/Zolcai/QuiteGram/releases/download/v1.0.0/QuietGram-ios-unsigned.ipa">Download iOS IPA</a>
+          </article>
+        </div>
+
+        <div class="win-cmd">
+          <div class="win-cmd-head">
+            <span>Windows quick install &amp; launch (PowerShell)</span>
+            <button class="btn btn-sm" type="button" id="btn-copy-ps">Copy command</button>
+          </div>
+          <pre id="ps-cmd">$z = Get-Item "$HOME\Downloads\QuietGram-windows-x64*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1; Unblock-File $z; Remove-Item "$env:LOCALAPPDATA\QuietGram" -Recurse -Force -ErrorAction SilentlyContinue; Expand-Archive $z "$env:LOCALAPPDATA\QuietGram" -Force; $exe = Get-ChildItem "$env:LOCALAPPDATA\QuietGram" -Filter "QuietGram.exe" -Recurse | Select-Object -First 1; Start-Process $exe.FullName -WorkingDirectory $exe.DirectoryName</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="assets/phoenix_full.png" alt="Quiet Gram Phoenix emblem">
+        <div>
+          <strong style="color:var(--ink);">Quiet Gram</strong><br>
+          <span>Free, offline-first · Zero external requests, cookies, or tracking.</span>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Zolcai/QuiteGram">GitHub Repository</a>
+        <a href="https://github.com/Zolcai/QuiteGram/releases/tag/v1.0.0">Releases</a>
+        <a href="https://github.com/Zolcai/QuiteGram/blob/main/docs/WINDOWS_INSTALL.md">Windows Guide</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close preview">&times;</button>
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="">
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="qr.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
