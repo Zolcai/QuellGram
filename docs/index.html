@@ -26,7 +26,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="link.css?v=1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -68,7 +69,7 @@
       </a>
 
       <nav class="desktop-nav" aria-label="Primary">
-        <a href="#how-to-link">Link Device</a>
+        <a href="link.html">Link a Device</a>
         <a href="#screenshots">Gallery</a>
         <a href="#features">Sections</a>
         <a href="#downloads" class="header-cta">Download v1.0.0</a>
@@ -93,7 +94,7 @@
       </button>
     </div>
     <nav class="drawer-links" aria-label="Mobile menu">
-      <a href="#link-device">Link Device <span>01</span></a>
+      <a href="link.html">Link a Device <span>01</span></a>
       <a href="#how-to-link">How It Works <span>02</span></a>
       <a href="#screenshots">Gallery <span>03</span></a>
       <a href="#features">Sections <span>04</span></a>
@@ -126,38 +127,28 @@
             </a>
           </div>
 
-          <!-- WhatsApp Web-style live QR pairing card -->
+          <!-- Consent-first Link a Device launcher (opens dedicated link.html page) -->
           <aside class="link-card hero-stagger d3" id="link-device" aria-label="Link a device">
             <div class="link-tabs" role="tablist">
-              <button class="link-tab" role="tab" aria-selected="true" data-tab="scan">Scan QR</button>
+              <button class="link-tab" role="tab" aria-selected="true" data-tab="scan">Link Device</button>
               <button class="link-tab" role="tab" aria-selected="false" data-tab="connect">Connect IP</button>
               <button class="link-tab" role="tab" aria-selected="false" data-tab="backup">Preview</button>
             </div>
 
             <div class="link-body">
               <div class="link-pane active" data-pane="scan">
-                <div class="qr-frame" id="qr-container" aria-live="polite"></div>
-                <div class="qr-meta">
-                  <span>Rotates in <strong class="qr-timer" id="qr-timer">2:00</strong></span>
-                  <button class="btn btn-sm" id="btn-refresh-qr" type="button">Refresh QR</button>
+                <div class="launcher-card">
+                  <img class="launcher-logo" src="assets/quiet_gram_logo.jpg" alt="Quiet Gram logo" width="60" height="60">
+                  <span class="launcher-badge">Consent-first &middot; Zero cloud</span>
+                  <h3>Link a Device</h3>
+                  <p>
+                    No barcode is generated on the homepage. Open the dedicated pairing page to confirm before creating a short-lived, private QR code.
+                  </p>
+                  <a class="btn btn-primary" href="link.html" style="width:100%;">Link a Device &rarr;</a>
+                  <p class="link-caption" style="margin-top:14px;">
+                    Scanning opens <strong>Quiet Gram</strong> directly if installed, or launches the app-matched web view with <strong>Sync ON</strong>.
+                  </p>
                 </div>
-                <div class="code-row">
-                  <div>
-                    <span class="code-label">Pairing code</span>
-                    <span class="code-value" id="pair-code">QG-----</span>
-                  </div>
-                  <button class="btn btn-sm" id="btn-copy-code" type="button">Copy</button>
-                </div>
-                <div class="code-row">
-                  <div style="min-width:0;">
-                    <span class="code-label">Pairing URI</span>
-                    <span class="code-value compact" id="pair-uri-short">quietgram://pair</span>
-                  </div>
-                  <button class="btn btn-sm" id="btn-copy-uri" type="button">Copy</button>
-                </div>
-                <p class="link-caption">
-                  Open <strong>Quiet Gram</strong> on your phone &rarr; <strong>&vellip;</strong> &rarr; <strong>Link a Device</strong> to pair over local Wi-Fi using a fresh 256-bit key.
-                </p>
               </div>
 
               <div class="link-pane" data-pane="connect">
@@ -250,22 +241,22 @@
             <article class="step-plate reveal">
               <div class="step-index">01</div>
               <div>
-                <h3>Open the three-dot menu</h3>
-                <p>Inside Quiet Gram on Android, iOS, Windows, or macOS, open <strong>&vellip;</strong> in To-Do, Notes, or Progress and select <strong>Link a Device</strong>.</p>
+                <h3>Open Link a Device</h3>
+                <p>Click <strong>Link a Device</strong> above to open the dedicated pairing page. Nothing is generated until you explicitly confirm.</p>
               </div>
             </article>
             <article class="step-plate reveal" style="--delay:80ms;">
               <div class="step-index">02</div>
               <div>
-                <h3>Scan the pairing barcode</h3>
-                <p>Point your phone camera at the QR code shown above or inside the desktop app. No camera? Copy the 8-character pairing code instead.</p>
+                <h3>Confirm &amp; generate barcode</h3>
+                <p>Confirm <em>&ldquo;Do you want to generate the barcode to connect to this device?&rdquo;</em> to mint a temporary 2-minute 256-bit key stored only in the URL fragment.</p>
               </div>
             </article>
             <article class="step-plate reveal" style="--delay:160ms;">
               <div class="step-index">03</div>
               <div>
-                <h3>Mirror your exact workspace</h3>
-                <p>Habits, marks, tracker reflections, notes, categories, Pomodoro records, and theme settings transfer directly over your Wi-Fi or hotspot.</p>
+                <h3>Scan on mobile — app or web</h3>
+                <p>If <strong>Quiet Gram</strong> is installed on that device, it opens the app directly. Otherwise, it launches the app-matched web workspace with <strong>Sync ON</strong>.</p>
               </div>
             </article>
           </div>
@@ -612,7 +603,7 @@
         <div class="footer-col">
           <h4>Navigate</h4>
           <ul>
-            <li><a href="#link-device">Link a Device</a></li>
+            <li><a href="link.html">Link a Device</a></li>
             <li><a href="#status-system">Status System</a></li>
             <li><a href="#screenshots">Screenshots</a></li>
             <li><a href="#features">Sections</a></li>
@@ -639,7 +630,7 @@
 
   <!-- Mobile Bottom Quick Dock -->
   <nav class="mobile-dock" aria-label="Quick navigation">
-    <a href="#link-device">
+    <a href="link.html">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M17 20h4M20 17v3"/></svg>
       <span>Link</span>
     </a>
@@ -724,7 +715,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="qr.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

@@ -117,7 +117,9 @@
   if ('IntersectionObserver' in window && dockLinks.length) {
     var sectionMap = {};
     dockLinks.forEach(function (a) {
-      var id = a.getAttribute('href').slice(1);
+      var href = a.getAttribute('href') || '';
+      if (href.charAt(0) !== '#') return;
+      var id = href.slice(1);
       var sec = document.getElementById(id);
       if (sec) sectionMap[id] = a;
     });
@@ -134,99 +136,14 @@
     });
   }
 
-  /* ---------------- Live QR Pairing Generator ---------------- */
-  var SESSION_SECONDS = 120;
-  var ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  var remaining = SESSION_SECONDS;
-  var currentCode = '';
-  var currentUri = '';
-
-  var qrContainer = document.getElementById('qr-container');
-  var qrTimerEl = document.getElementById('qr-timer');
-  var pairCodeEl = document.getElementById('pair-code');
-  var pairUriShortEl = document.getElementById('pair-uri-short');
-
-  function randomHex(byteCount) {
-    var bytes = new Uint8Array(byteCount);
-    if (window.crypto && window.crypto.getRandomValues) {
-      window.crypto.getRandomValues(bytes);
-    } else {
-      for (var i = 0; i < byteCount; i++) bytes[i] = Math.floor(Math.random() * 256);
-    }
-    var hex = '';
-    for (var j = 0; j < bytes.length; j++) {
-      hex += bytes[j].toString(16).padStart(2, '0');
-    }
-    return hex;
+  /* ---------------- Copy Buttons (PowerShell & SHA-256) ---------------- */
+  var copyPsBtn = document.getElementById('btn-copy-ps');
+  if (copyPsBtn) {
+    copyPsBtn.addEventListener('click', function () {
+      var cmd = document.getElementById('ps-cmd');
+      if (cmd) copyText(cmd.textContent.trim(), 'PowerShell command');
+    });
   }
-
-  function randomCode() {
-    var raw = new Uint8Array(8);
-    if (window.crypto && window.crypto.getRandomValues) {
-      window.crypto.getRandomValues(raw);
-    } else {
-      for (var i = 0; i < 8; i++) raw[i] = Math.floor(Math.random() * 256);
-    }
-    var a = '';
-    var b = '';
-    for (var j = 0; j < 4; j++) a += ALPHABET[raw[j] % ALPHABET.length];
-    for (var k = 4; k < 8; k++) b += ALPHABET[raw[k] % ALPHABET.length];
-    return 'QG-' + a + '-' + b;
-  }
-
-  function renderTimer() {
-    if (!qrTimerEl) return;
-    var m = Math.floor(remaining / 60);
-    var s = remaining % 60;
-    qrTimerEl.textContent = m + ':' + String(s).padStart(2, '0');
-  }
-
-  function generatePairingQR() {
-    var key = randomHex(16);
-    currentCode = randomCode();
-    var ts = Math.floor(Date.now() / 1000);
-    currentUri = 'quietgram://pair?v=1&code=' + currentCode + '&key=' + key + '&t=' + ts;
-
-    if (pairCodeEl) pairCodeEl.textContent = currentCode;
-    if (pairUriShortEl) pairUriShortEl.textContent = 'quietgram://pair?code=' + currentCode;
-
-    if (qrContainer && window.QuietGramQR && typeof window.QuietGramQR.toSVG === 'function') {
-      qrContainer.innerHTML = window.QuietGramQR.toSVG(currentUri, {
-        margin: 3,
-        fg: '#0A140E',
-        bg: '#F2F0EA',
-      });
-    } else if (qrContainer) {
-      qrContainer.textContent = 'QR encoder unavailable.';
-    }
-
-    remaining = SESSION_SECONDS;
-    renderTimer();
-  }
-
-  generatePairingQR();
-  setInterval(function () {
-    remaining -= 1;
-    if (remaining <= 0) generatePairingQR();
-    else renderTimer();
-  }, 1000);
-
-  document.getElementById('btn-refresh-qr').addEventListener('click', function () {
-    generatePairingQR();
-    showToast('New pairing QR generated');
-  });
-
-  document.getElementById('btn-copy-code').addEventListener('click', function () {
-    copyText(currentCode, 'Pairing code');
-  });
-
-  document.getElementById('btn-copy-uri').addEventListener('click', function () {
-    copyText(currentUri, 'Pairing URI');
-  });
-
-  document.getElementById('btn-copy-ps').addEventListener('click', function () {
-    copyText(document.getElementById('ps-cmd').textContent.trim(), 'PowerShell command');
-  });
 
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
     btn.addEventListener('click', function () {

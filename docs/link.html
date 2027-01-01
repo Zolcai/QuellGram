@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Link a Device — Quiet Gram</title>
+  <meta name="description" content="Securely link your mobile device to Quiet Gram over local Wi-Fi or open the app-matched web companion. No barcode is generated until you confirm.">
+  <meta name="theme-color" content="#060A07">
+  <meta name="robots" content="index, follow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <link rel="canonical" href="https://zolcai.github.io/QuiteGram/link.html">
+  <link rel="icon" type="image/jpeg" href="assets/quiet_gram_logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="link.css?v=1">
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true">
+    <picture>
+      <source media="(min-width: 768px) and (orientation: landscape), (min-width: 1024px)" srcset="assets/bg-botanical-desktop.webp" type="image/webp">
+      <source media="(min-width: 768px) and (orientation: landscape), (min-width: 1024px)" srcset="assets/bg-botanical-desktop.jpg" type="image/jpeg">
+      <source srcset="assets/bg-botanical-mobile.webp" type="image/webp">
+      <img src="assets/bg-botanical-mobile.jpg" alt="" fetchpriority="high" decoding="async">
+    </picture>
+    <div class="bg-scrim"></div>
+  </div>
+
+  <!-- Minimal Header -->
+  <header class="site-header" id="site-header">
+    <div class="header-bar">
+      <a class="brand" href="index.html" aria-label="Back to Quiet Gram home">
+        <img src="assets/quiet_gram_logo.jpg" alt="Quiet Gram logo" width="32" height="32">
+        <span class="brand-name">Quiet Gram</span>
+      </a>
+      <nav class="desktop-nav" aria-label="Link navigation">
+        <a href="index.html">Home</a>
+        <a href="index.html#how-to-link">Guide</a>
+        <a href="index.html#downloads" class="header-cta">Download v1.0.0</a>
+      </nav>
+      <a class="btn btn-sm link-mobile-back" href="index.html">Back</a>
+    </div>
+  </header>
+
+  <main class="link-page-main">
+    <div class="container">
+      <div class="link-shell" id="gate-shell">
+        <div class="expiry-alert" id="session-alert" hidden role="status"></div>
+
+        <!-- STATE A: Explicit Confirmation Gate (NO barcode generated yet) -->
+        <section class="link-panel gate-card" id="view-gate" aria-labelledby="gate-heading">
+          <div class="gate-logo-ring">
+            <img src="assets/quiet_gram_logo.jpg" alt="Quiet Gram emblem" width="68" height="68">
+          </div>
+          <span class="chapter-tag" style="justify-content:center;">Local-only &middot; Zero cloud</span>
+          <h1 class="gate-title" id="gate-heading">
+            Do you want to generate the <em>barcode</em> to connect to this device?
+          </h1>
+          <p class="gate-lead">
+            For your security, no QR code is created automatically when this page opens.
+            Confirm below to generate a temporary, single-session pairing barcode directly in your browser.
+          </p>
+          <ul class="gate-checks">
+            <li>Fresh 256-bit key generated locally via Web Crypto — never sent to any server</li>
+            <li>Key stays in the private URL fragment (<code>#pair=...</code>), out of server logs</li>
+            <li>Automatically expires in 2 minutes and can be revoked anytime with one tap</li>
+            <li>Opens the Quiet Gram app if installed, or the app-matched web view with Sync ON</li>
+          </ul>
+          <div class="gate-actions">
+            <button class="btn btn-primary" id="btn-confirm-generate" type="button">
+              Yes, generate barcode
+            </button>
+            <a class="btn" href="index.html">Cancel</a>
+          </div>
+
+          <details class="gate-alt">
+            <summary>Already have a local Wi-Fi link from your phone app?</summary>
+            <div class="gate-alt-body">
+              <input
+                class="field-input"
+                id="lan-url"
+                type="text"
+                placeholder="http://192.168.1.24:48210/#key=..."
+                autocomplete="off"
+                spellcheck="false">
+              <button class="btn btn-primary" id="btn-open-lan" type="button">Connect</button>
+            </div>
+            <div class="inline-status" id="lan-status" hidden></div>
+          </details>
+        </section>
+
+        <!-- STATE B: Active Barcode Session (only after explicit confirmation) -->
+        <section class="link-panel" id="view-session" hidden aria-labelledby="session-heading">
+          <div class="session-grid">
+            <div class="session-qr-col">
+              <div class="session-status-pill">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                Waiting for scan &middot; <span id="qr-timer">2:00</span>
+              </div>
+              <div class="qr-paper" id="qr-container" aria-live="polite"></div>
+              <div class="code-row" style="text-align:left;">
+                <div>
+                  <span class="code-label">Pairing code</span>
+                  <span class="code-value" id="pair-code">QG-----</span>
+                </div>
+                <button class="btn btn-sm" id="btn-copy-code" type="button">Copy</button>
+              </div>
+            </div>
+
+            <div class="session-info-col">
+              <span class="chapter-tag">Step 02 &middot; Ready</span>
+              <h2 id="session-heading">Scan to link this device</h2>
+              <p>
+                Point your phone camera or Quiet Gram scanner at this barcode.
+                The secret key stays strictly inside the URL fragment and expires automatically.
+              </p>
+              <ol class="session-steps">
+                <li><strong class="num">01</strong><span>Scan the barcode on your mobile device.</span></li>
+                <li><strong class="num">02</strong><span>If <strong>Quiet Gram</strong> is installed, tap to launch directly inside the app.</span></li>
+                <li><strong class="num">03</strong><span>Otherwise, the app-matched web view opens immediately with <strong>Sync ON</strong>.</span></li>
+              </ol>
+
+              <div class="session-actions">
+                <button class="btn btn-primary btn-sm" id="btn-preview-linked" type="button">Open linked view here</button>
+                <button class="btn btn-sm" id="btn-regenerate-qr" type="button">Regenerate</button>
+                <button class="btn btn-sm btn-danger" id="btn-revoke-qr" type="button">Revoke</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- STATE C: App-Matched Linked Companion View (Sync ON) -->
+      <section class="app-shell" id="view-linked" hidden aria-label="Quiet Gram Linked Companion">
+        <div class="app-topbar">
+          <div class="app-topbar-left">
+            <img src="assets/quiet_gram_logo.jpg" alt="Quiet Gram logo" width="34" height="34">
+            <div>
+              <div class="app-topbar-title">Quiet Gram</div>
+              <div class="app-sync-badge">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span id="linked-sync-label">Sync ON &middot; QG-XXXX</span>
+              </div>
+            </div>
+          </div>
+          <div class="app-topbar-actions">
+            <label class="btn btn-sm" for="companion-file">
+              Load .json
+              <input id="companion-file" type="file" accept=".json,.grove,.txt" hidden>
+            </label>
+            <button class="btn btn-sm btn-danger" id="btn-unlink" type="button">Unlink</button>
+          </div>
+        </div>
+
+        <div class="app-handoff-banner">
+          <span id="handoff-text">
+            <strong>App detected?</strong> Open this session directly in Quiet Gram, or continue using the synced web workspace below.
+          </span>
+          <a class="btn btn-primary btn-sm" id="btn-open-native-app" href="#">Open in Quiet Gram App</a>
+        </div>
+
+        <div class="app-viewport">
+          <!-- Tab 1: To-Do -->
+          <div class="app-tab-view active" data-app-pane="todo">
+            <div class="app-sec-head">
+              <h2>Today</h2>
+              <span class="app-sec-sub" id="linked-today-score">Score: 0%</span>
+            </div>
+            <div class="mo-su-strip" id="mo-su-strip"></div>
+            <div class="app-todo-list" id="linked-todo-list"></div>
+          </div>
+
+          <!-- Tab 2: Monthly Tracker -->
+          <div class="app-tab-view" data-app-pane="tracker">
+            <div class="app-sec-head">
+              <h2>Monthly Tracker</h2>
+              <span class="app-sec-sub">Mirrors To-Do live</span>
+            </div>
+            <div class="app-tracker-wrap">
+              <table class="app-tracker" id="linked-tracker-table">
+                <thead>
+                  <tr>
+                    <th>Habit</th>
+                    <th>MO</th>
+                    <th>TU</th>
+                    <th>WE</th>
+                    <th>TH</th>
+                    <th>FR</th>
+                    <th>SA</th>
+                    <th>SU</th>
+                    <th>Result</th>
+                  </tr>
+                </thead>
+                <tbody id="linked-tracker-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 3: Notes -->
+          <div class="app-tab-view" data-app-pane="notes">
+            <div class="app-sec-head">
+              <h2>Notes</h2>
+              <span class="app-sec-sub">Hidden notes never appear here</span>
+            </div>
+            <div class="app-notes-grid" id="linked-notes-grid"></div>
+          </div>
+
+          <!-- Tab 4: Pomodoro -->
+          <div class="app-tab-view" data-app-pane="pomodoro">
+            <div class="app-sec-head">
+              <h2>Pomodoro</h2>
+              <span class="app-sec-sub">Monochrome focus mode</span>
+            </div>
+            <div class="app-pomo-box">
+              <span class="launcher-badge" id="pomo-phase">Focus &middot; 25 min</span>
+              <div class="pomo-cards" aria-live="polite">
+                <div class="pomo-digit" id="pomo-mm">25</div>
+                <div class="pomo-digit" id="pomo-ss">00</div>
+              </div>
+              <div class="pomo-controls">
+                <button class="btn btn-primary btn-sm" id="pomo-toggle" type="button">Start</button>
+                <button class="btn btn-sm" id="pomo-reset" type="button">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 5: Progress -->
+          <div class="app-tab-view" data-app-pane="progress">
+            <div class="app-sec-head">
+              <h2>Monthly Progress</h2>
+              <span class="app-sec-sub">Rise from the ashes like a Phoenix.</span>
+            </div>
+            <div class="app-prog-grid">
+              <div class="app-prog-card">
+                <div class="app-prog-val" id="prog-pct">0%</div>
+                <div class="app-prog-label">Today completion</div>
+                <div class="app-prog-bar"><span id="prog-bar-fill" style="width:0%"></span></div>
+              </div>
+              <div class="app-prog-card">
+                <div class="app-prog-val" id="prog-done">0</div>
+                <div class="app-prog-label">Completed marks</div>
+              </div>
+              <div class="app-prog-card">
+                <div class="app-prog-val" id="prog-focus">25m</div>
+                <div class="app-prog-label">Focus target</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="app-dock" aria-label="Quiet Gram companion sections">
+          <button type="button" class="active" data-app-tab="todo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+            <span>To-Do</span>
+          </button>
+          <button type="button" data-app-tab="tracker">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>
+            <span>Tracker</span>
+          </button>
+          <button type="button" data-app-tab="notes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z"/><path d="M8 10h8M8 14h6"/></svg>
+            <span>Notes</span>
+          </button>
+          <button type="button" data-app-tab="pomodoro">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+            <span>Pomodoro</span>
+          </button>
+          <button type="button" data-app-tab="progress">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-4M12 16V8M17 16v-6"/></svg>
+            <span>Progress</span>
+          </button>
+        </nav>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="qr.js"></script>
+  <script src="link.js?v=1"></script>
+</body>
+</html>
