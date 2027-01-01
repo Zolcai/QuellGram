@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Displays the user's exact Quiet Gram logo artwork untouched.
+/// Displays the user's exact QuellGram logo artwork untouched.
 class QuietGramLogo extends StatelessWidget {
   const QuietGramLogo({
     super.key,
@@ -17,7 +17,7 @@ class QuietGramLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = showTile ? size * 0.24 : 0.0;
     return Semantics(
-      label: 'Quiet Gram logo',
+      label: 'QuellGram logo',
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
         child: Image.asset(

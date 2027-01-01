@@ -26,7 +26,7 @@ void main() {
 
       // Step 1: Welcome
       expect(find.text('1 / 8'), findsOneWidget);
-      expect(find.text('Welcome to Quiet Gram'), findsOneWidget);
+      expect(find.text('Welcome to QuellGram'), findsOneWidget);
 
       // Step 2: Interactive status marks demo
       await tester.tap(find.byKey(const Key('tutorial_next_btn')));
@@ -101,7 +101,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Welcome to Quiet Gram'), findsOneWidget);
+      expect(find.text('Welcome to QuellGram'), findsOneWidget);
       await tester.tap(find.byKey(const Key('tutorial_skip_btn')));
       await tester.pumpAndSettle();
       await tester.runAsync(

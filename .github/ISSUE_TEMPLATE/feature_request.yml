@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an offline-first improvement for Quiet Gram
+description: Suggest an offline-first improvement for QuellGram
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
@@ -14,7 +14,7 @@ body:
     id: proposal
     attributes:
       label: Proposed solution
-      placeholder: Describe how you would like it to work (keeping Quiet Gram 100% offline).
+      placeholder: Describe how you would like it to work (keeping QuellGram 100% offline).
     validations:
       required: true
   - type: checkboxes

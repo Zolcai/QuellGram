@@ -26,7 +26,7 @@ class _GroveAppState extends State<GroveApp> {
       child: Consumer<AppState>(
         builder: (context, state, _) {
           return MaterialApp(
-            title: 'Quiet Gram',
+            title: 'QuellGram',
             debugShowCheckedModeBanner: false,
             theme: GroveTheme.buildTheme(
               isDark: false,

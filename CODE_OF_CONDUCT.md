@@ -1,6 +1,6 @@
 # Code of Conduct
 
-Quiet Gram aims to be a calm, respectful space for everyone who uses or contributes to the project.
+QuellGram aims to be a calm, respectful space for everyone who uses or contributes to the project.
 
 ## Expected Behavior
 
@@ -11,7 +11,7 @@ Quiet Gram aims to be a calm, respectful space for everyone who uses or contribu
 ## Unacceptable Behavior
 
 - Harassment, hate speech, personal attacks, or discriminatory language.
-- Spam, malicious links, or deceptive binaries purporting to be Quiet Gram.
+- Spam, malicious links, or deceptive binaries purporting to be QuellGram.
 - Publishing security exploits publicly before the maintainer can review them (see [SECURITY.md](SECURITY.md)).
 
 ## Enforcement

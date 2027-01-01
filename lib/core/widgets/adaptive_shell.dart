@@ -10,7 +10,7 @@ import '../../features/notes/notes_screen.dart';
 import '../../features/pomodoro/pomodoro_screen.dart';
 import '../../features/progress/progress_screen.dart';
 
-/// Responsive navigation shell for Quiet Gram:
+/// Responsive navigation shell for QuellGram:
 /// - Compact portrait phone (< 680px): Gradient animated bottom dock
 /// - Landscape / tablet / laptop (>= 680px): NavigationRail with gradient icons
 /// - Fully rotatable on ALL sections including Monthly Tracker!
@@ -138,7 +138,7 @@ class _AdaptiveShellState extends State<AdaptiveShell> {
                                 const QuietGramLogo(size: 32),
                                 const SizedBox(width: 10),
                                 Text(
-                                  'Quiet Gram',
+                                  'QuellGram',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w900,
                                     fontSize: 17,

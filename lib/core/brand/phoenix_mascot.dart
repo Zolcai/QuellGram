@@ -147,7 +147,7 @@ class ArticulatedPhoenix extends StatelessWidget {
   }
 }
 
-/// Unified Phoenix mascot widget used in every section of Quiet Gram.
+/// Unified Phoenix mascot widget used in every section of QuellGram.
 /// Strictly uses the user's attached `phoenix_transparent.png` artwork.
 class PhoenixMascot extends StatefulWidget {
   const PhoenixMascot({

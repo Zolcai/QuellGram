@@ -21,7 +21,7 @@ enum _LinkViewStage { gate, active, synced }
 class LinkDeviceScreen extends StatefulWidget {
   const LinkDeviceScreen({super.key, this.initialPairUri});
 
-  /// Optional deep-linked pairing URI (e.g. from `quietgram://pair?...`).
+  /// Optional deep-linked pairing URI (e.g. from `quellgram://pair?...`).
   final String? initialPairUri;
 
   static Future<void> open(BuildContext context, {String? initialPairUri}) {
@@ -180,7 +180,7 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Paste the Direct Wi-Fi Link shown on your other Quiet Gram device. Your local hidden notes are always preserved.',
+                    'Paste the Direct Wi-Fi Link shown on your other QuellGram device. Your local hidden notes are always preserved.',
                     style: Theme.of(ctx).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 14),
@@ -643,8 +643,8 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen>
           const SizedBox(height: 12),
           Text(
             _useDirectWifiQr && hasLan
-                ? 'Same Wi-Fi: scan with your phone camera or paste the link in Quiet Gram on another device to sync live.'
-                : 'Scan with your phone camera to open Quiet Gram if installed, or the web companion with Sync ON.',
+                ? 'Same Wi-Fi: scan with your phone camera or paste the link in QuellGram on another device to sync live.'
+                : 'Scan with your phone camera to open QuellGram if installed, or the web companion with Sync ON.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,

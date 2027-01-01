@@ -1,6 +1,12 @@
 # Changelog
 
-All notable changes to **Quiet Gram** are documented here.
+All notable changes to **QuellGram** are documented here.
+
+## [2.0.0] — 2027-01-01
+
+### Changed
+- **Unified Brand Name (`QuellGram`):** Standardized the app display name, GitHub repository (`Zolcai/QuellGram`), website (`https://zolcai.github.io/QuellGram/`), deep-link scheme (`quellgram://pair`), installer filenames, and documentation to one single unique name with zero spelling mismatches.
+- **New Tagline:** Added ***"Productivity to the Next Level"*** to the intro loading animation (both animated & static modes), website hero/metadata, README, and GitHub About description.
 
 ## [1.1.0] — 2027-01-01
 
@@ -8,7 +14,7 @@ All notable changes to **Quiet Gram** are documented here.
 - **Link a Device (all 4 platforms):** Consent-first QR pairing accessible from the three-dot menu in To-Do, Notes, Pomodoro, Progress, and the Tracker toolbar.
 - **Direct Local Wi-Fi Sync:** Temporary embedded HTTP companion server with ephemeral 256-bit key, constant-time authentication, 2-minute auto-expiry, instant revoke, and local pull sync (`http://192.168.x.x:PORT/...`). Hidden notes are strictly excluded from snapshots and preserved on the receiving device.
 - **Tutorial Step 8:** Animated beginner guide covering Link a Device.
-- **Platform Readiness:** Android `INTERNET`, `ACCESS_NETWORK_STATE`, and `quietgram://pair` deep link; iOS `NSLocalNetworkUsageDescription` + `quietgram://` URL scheme; macOS URL scheme + `network.server` & `network.client` entitlements in Debug and Release builds.
+- **Platform Readiness:** Android `INTERNET`, `ACCESS_NETWORK_STATE`, and `quellgram://pair` deep link; iOS `NSLocalNetworkUsageDescription` + `quellgram://` URL scheme; macOS URL scheme + `network.server` & `network.client` entitlements in Debug and Release builds.
 - **Official Website & Dedicated `link.html`:** Consent-gated QR pairing page, app-matched 5-tab web companion view, circular `ⓘ` install-guide modals for all four downloads, Privacy Policy & Terms modals, `robots.txt`, `sitemap.xml`, `_headers`, and `SoftwareApplication` JSON-LD.
 - **Community & Documentation:** Flagship `README.md` with worked examples & FAQ, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and structured Issue/PR templates.
 

@@ -208,7 +208,7 @@ class CryptoService {
   ) async {
     final envelope = jsonDecode(rawArchive) as Map<String, dynamic>;
     if (envelope['format'] != 'grove-encrypted-backup') {
-      throw const FormatException('Not a valid QuietGram backup file.');
+      throw const FormatException('Not a valid QuellGram backup file.');
     }
     final salt = base64Decode(envelope['salt'] as String);
     final iterations = (envelope['iterations'] as num?)?.toInt() ?? 60000;

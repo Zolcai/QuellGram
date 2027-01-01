@@ -4,7 +4,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
-/// Reliable local notification service for Pomodoro & Quiet Gram alerts.
+/// Reliable local notification service for Pomodoro & QuellGram alerts.
 /// - Works when the app is closed or phone is locked (with automatic exact ->
 ///   inexact fallback on Android 12+/14+ when exact alarms are restricted).
 /// - Displays a silent ongoing status notification while a focus session runs.
@@ -73,7 +73,7 @@ class NotificationService {
     try {
       await _plugin.show(
         id: _timerOngoingId,
-        title: 'Quiet Gram · $phaseLabel',
+        title: 'QuellGram · $phaseLabel',
         body: body,
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
@@ -136,7 +136,7 @@ class NotificationService {
     try {
       await _plugin.zonedSchedule(
         id: _timerAlertId,
-        title: 'Quiet Gram · $title',
+        title: 'QuellGram · $title',
         body: body,
         scheduledDate: scheduled,
         notificationDetails: details,
@@ -147,7 +147,7 @@ class NotificationService {
       try {
         await _plugin.zonedSchedule(
           id: _timerAlertId,
-          title: 'Quiet Gram · $title',
+          title: 'QuellGram · $title',
           body: body,
           scheduledDate: scheduled,
           notificationDetails: details,
@@ -168,7 +168,7 @@ class NotificationService {
     try {
       await _plugin.show(
         id: _timerAlertId,
-        title: 'Quiet Gram · $title',
+        title: 'QuellGram · $title',
         body: body,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(

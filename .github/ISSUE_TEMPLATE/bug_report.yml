@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a bug or crash in Quiet Gram
+description: Report a bug or crash in QuellGram
 title: "[Bug]: "
 labels: ["bug"]
 body:

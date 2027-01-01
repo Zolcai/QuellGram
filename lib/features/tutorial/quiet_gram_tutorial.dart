@@ -11,7 +11,7 @@ import '../../core/widgets/motion_helpers.dart';
 import '../../core/widgets/status_glyph.dart';
 
 /// Animated, non-repetitive first-time beginner tutorial covering every
-/// Quiet Gram feature once. Persisted via AppState.markTutorialSeen() so it
+/// QuellGram feature once. Persisted via AppState.markTutorialSeen() so it
 /// never repeats automatically; users can replay it from To-Do Help (?).
 class QuietGramTutorialScreen extends StatefulWidget {
   const QuietGramTutorialScreen({
@@ -53,7 +53,7 @@ class _QuietGramTutorialScreenState extends State<QuietGramTutorialScreen>
     with TickerProviderStateMixin {
   static const _steps = <_TutorialStepSpec>[
     _TutorialStepSpec(
-      title: 'Welcome to Quiet Gram',
+      title: 'Welcome to QuellGram',
       subtitle: 'Your calm, 100% offline space for habits, notes, and focus.',
       accent: Color(0xFF4F8A68),
       points: [

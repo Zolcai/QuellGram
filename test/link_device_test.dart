@@ -26,7 +26,7 @@ void main() {
       expect(webUri.fragment, contains('key=${s.keyHex}'));
 
       final nativeUri = Uri.parse(s.nativeUri);
-      expect(nativeUri.scheme, 'quietgram');
+      expect(nativeUri.scheme, 'quellgram');
       expect(nativeUri.host, 'pair');
       expect(nativeUri.queryParameters['code'], s.code);
 

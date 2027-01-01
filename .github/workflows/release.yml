@@ -64,16 +64,16 @@ jobs:
       - name: Build release APK
         run: |
           flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk QuietGram-release.apk
-          sha256sum QuietGram-release.apk > QuietGram-release.apk.sha256
+          cp build/app/outputs/flutter-apk/app-release.apk QuellGram-release.apk
+          sha256sum QuellGram-release.apk > QuellGram-release.apk.sha256
 
       - name: Upload Android artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-android
           path: |
-            QuietGram-release.apk
-            QuietGram-release.apk.sha256
+            QuellGram-release.apk
+            QuellGram-release.apk.sha256
 
   windows:
     name: Windows x64
@@ -127,32 +127,32 @@ jobs:
             Select-Object -First 1
           if ($dumpbin) {
             Write-Host "=== DLL dependents ==="
-            Get-ChildItem -Path $releaseDir -Include "QuietGram.exe","*.dll" -File | ForEach-Object {
+            Get-ChildItem -Path $releaseDir -Include "QuellGram.exe","*.dll" -File | ForEach-Object {
               Write-Host "-- $($_.Name) --"
               & $dumpbin.FullName /nologo /dependents $_.FullName | Select-String -Pattern "\.dll"
             }
           }
 
-          # Stage inside a single QuietGram/ folder so Extract All keeps files together.
-          $stage = "win_stage/QuietGram"
+          # Stage inside a single QuellGram/ folder so Extract All keeps files together.
+          $stage = "win_stage/QuellGram"
           if (Test-Path "win_stage") { Remove-Item "win_stage" -Recurse -Force }
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
           Copy-Item -Path "$releaseDir/*" -Destination $stage -Recurse -Force
           @"
-          Quiet Gram for Windows (x64)
+          QuellGram for Windows (x64)
           ============================
-          1. Right-click QuietGram-windows-x64.zip and choose "Extract All...".
-             Do NOT run QuietGram.exe directly from inside the ZIP window.
-          2. Open the extracted QuietGram folder and double-click QuietGram.exe.
+          1. Right-click QuellGram-windows-x64.zip and choose "Extract All...".
+             Do NOT run QuellGram.exe directly from inside the ZIP window.
+          2. Open the extracted QuellGram folder and double-click QuellGram.exe.
           3. If Windows SmartScreen warns about an unknown publisher, click
              "More info" -> "Run anyway".
 
-          All required Visual C++ runtime DLLs are bundled alongside QuietGram.exe.
+          All required Visual C++ runtime DLLs are bundled alongside QuellGram.exe.
           "@ | Out-File -Encoding utf8 "$stage\HOW-TO-RUN.txt"
 
-          Compress-Archive -Path "win_stage/QuietGram" -DestinationPath "QuietGram-windows-x64.zip" -Force
-          $hash = (Get-FileHash "QuietGram-windows-x64.zip" -Algorithm SHA256).Hash.ToLower()
-          "$hash  QuietGram-windows-x64.zip" | Out-File -Encoding ascii "QuietGram-windows-x64.zip.sha256"
+          Compress-Archive -Path "win_stage/QuellGram" -DestinationPath "QuellGram-windows-x64.zip" -Force
+          $hash = (Get-FileHash "QuellGram-windows-x64.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  QuellGram-windows-x64.zip" | Out-File -Encoding ascii "QuellGram-windows-x64.zip.sha256"
           Get-ChildItem -Path $stage -File | Select-Object Name, Length | Format-Table -AutoSize
 
       - name: Upload Windows artifact
@@ -160,8 +160,8 @@ jobs:
         with:
           name: release-windows
           path: |
-            QuietGram-windows-x64.zip
-            QuietGram-windows-x64.zip.sha256
+            QuellGram-windows-x64.zip
+            QuellGram-windows-x64.zip.sha256
 
       - name: Update Windows asset on existing release (workflow_dispatch)
         if: github.event_name == 'workflow_dispatch' && inputs.targets == 'windows' && inputs.release_tag != ''
@@ -171,7 +171,7 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ inputs.release_tag }}"
-          gh release upload $tag QuietGram-windows-x64.zip QuietGram-windows-x64.zip.sha256 --clobber
+          gh release upload $tag QuellGram-windows-x64.zip QuellGram-windows-x64.zip.sha256 --clobber
           Write-Host "Updated Windows ZIP on release $tag"
 
   macos:
@@ -201,16 +201,16 @@ jobs:
         run: |
           APP_PATH="$(find build/macos/Build/Products/Release -maxdepth 1 -name '*.app' -print -quit)"
           test -n "$APP_PATH"
-          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "QuietGram-macos.zip"
-          shasum -a 256 QuietGram-macos.zip > QuietGram-macos.zip.sha256
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "QuellGram-macos.zip"
+          shasum -a 256 QuellGram-macos.zip > QuellGram-macos.zip.sha256
 
       - name: Upload macOS artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-macos
           path: |
-            QuietGram-macos.zip
-            QuietGram-macos.zip.sha256
+            QuellGram-macos.zip
+            QuellGram-macos.zip.sha256
 
   ios:
     name: iOS (unsigned IPA)
@@ -235,19 +235,19 @@ jobs:
 
       - name: Package unsigned IPA
         run: |
-          rm -rf Payload QuietGram-ios-unsigned.ipa
+          rm -rf Payload QuellGram-ios-unsigned.ipa
           mkdir -p Payload
           cp -R build/ios/iphoneos/Runner.app Payload/
-          zip -qry QuietGram-ios-unsigned.ipa Payload
-          shasum -a 256 QuietGram-ios-unsigned.ipa > QuietGram-ios-unsigned.ipa.sha256
+          zip -qry QuellGram-ios-unsigned.ipa Payload
+          shasum -a 256 QuellGram-ios-unsigned.ipa > QuellGram-ios-unsigned.ipa.sha256
 
       - name: Upload iOS artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-ios
           path: |
-            QuietGram-ios-unsigned.ipa
-            QuietGram-ios-unsigned.ipa.sha256
+            QuellGram-ios-unsigned.ipa
+            QuellGram-ios-unsigned.ipa.sha256
 
   publish-release:
     name: Publish to GitHub Release
@@ -270,32 +270,32 @@ jobs:
           if [ -z "$TAG" ]; then TAG="${GITHUB_REF_NAME}"; fi
           cd artifacts
           ls -lh
-          SHA_ANDROID="$(awk '{print $1}' QuietGram-release.apk.sha256)"
-          SHA_WIN="$(awk '{print $1}' QuietGram-windows-x64.zip.sha256)"
-          SHA_MAC="$(awk '{print $1}' QuietGram-macos.zip.sha256)"
-          SHA_IOS="$(awk '{print $1}' QuietGram-ios-unsigned.ipa.sha256)"
+          SHA_ANDROID="$(awk '{print $1}' QuellGram-release.apk.sha256)"
+          SHA_WIN="$(awk '{print $1}' QuellGram-windows-x64.zip.sha256)"
+          SHA_MAC="$(awk '{print $1}' QuellGram-macos.zip.sha256)"
+          SHA_IOS="$(awk '{print $1}' QuellGram-ios-unsigned.ipa.sha256)"
           {
-            printf 'Offline cross-platform release builds of Quiet Gram (%s).\n\n' "$TAG"
+            printf 'Offline cross-platform release builds of QuellGram (%s).\n\n' "$TAG"
             printf '| Platform | File | SHA-256 | Notes |\n'
             printf '| --- | --- | --- | --- |\n'
-            printf '| Android | `QuietGram-release.apk` | `%s` | Signed with default debug keystore |\n' "$SHA_ANDROID"
-            printf '| Windows (x64) | `QuietGram-windows-x64.zip` | `%s` | Extract all, then run `QuietGram\\QuietGram.exe` (VC++ runtime DLLs bundled) |\n' "$SHA_WIN"
-            printf '| macOS | `QuietGram-macos.zip` | `%s` | Unzip and open `Quiet Gram.app` (right-click > Open if Gatekeeper warns) |\n' "$SHA_MAC"
-            printf '| iOS (unsigned) | `QuietGram-ios-unsigned.ipa` | `%s` | Unsigned; sideload with AltStore / Sideloadly or re-sign in Xcode |\n' "$SHA_IOS"
+            printf '| Android | `QuellGram-release.apk` | `%s` | Signed with default debug keystore |\n' "$SHA_ANDROID"
+            printf '| Windows (x64) | `QuellGram-windows-x64.zip` | `%s` | Extract all, then run `QuellGram\\QuellGram.exe` (VC++ runtime DLLs bundled) |\n' "$SHA_WIN"
+            printf '| macOS | `QuellGram-macos.zip` | `%s` | Unzip and open `QuellGram.app` (right-click > Open if Gatekeeper warns) |\n' "$SHA_MAC"
+            printf '| iOS (unsigned) | `QuellGram-ios-unsigned.ipa` | `%s` | Unsigned; sideload with AltStore / Sideloadly or re-sign in Xcode |\n' "$SHA_IOS"
           } > notes.md
           FILES=(
-            QuietGram-release.apk
-            QuietGram-release.apk.sha256
-            QuietGram-windows-x64.zip
-            QuietGram-windows-x64.zip.sha256
-            QuietGram-macos.zip
-            QuietGram-macos.zip.sha256
-            QuietGram-ios-unsigned.ipa
-            QuietGram-ios-unsigned.ipa.sha256
+            QuellGram-release.apk
+            QuellGram-release.apk.sha256
+            QuellGram-windows-x64.zip
+            QuellGram-windows-x64.zip.sha256
+            QuellGram-macos.zip
+            QuellGram-macos.zip.sha256
+            QuellGram-ios-unsigned.ipa
+            QuellGram-ios-unsigned.ipa.sha256
           )
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" "${FILES[@]}" --clobber
-            gh release edit "$TAG" --title "Quiet Gram $TAG" --notes-file notes.md
+            gh release edit "$TAG" --title "QuellGram $TAG" --notes-file notes.md
           else
-            gh release create "$TAG" "${FILES[@]}" --title "Quiet Gram $TAG" --notes-file notes.md
+            gh release create "$TAG" "${FILES[@]}" --title "QuellGram $TAG" --notes-file notes.md
           fi

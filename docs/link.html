@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Link a Device — Quiet Gram</title>
-  <meta name="description" content="Securely link your mobile device to Quiet Gram over local Wi-Fi or open the app-matched web companion. No barcode is generated until you confirm.">
+  <title>Link a Device — QuellGram</title>
+  <meta name="description" content="QuellGram — Productivity to the Next Level. Securely link your mobile device over local Wi-Fi with consent-first QR pairing.">
   <meta name="theme-color" content="#060A07">
   <meta name="robots" content="index, follow">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-  <link rel="canonical" href="https://zolcai.github.io/QuiteGram/link.html">
+  <link rel="canonical" href="https://zolcai.github.io/QuellGram/link.html">
   <link rel="icon" type="image/jpeg" href="assets/quiet_gram_logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=3">
-  <link rel="stylesheet" href="link.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="link.css?v=3">
 </head>
 <body>
   <div class="bg-layer" aria-hidden="true">
@@ -31,14 +31,14 @@
   <!-- Minimal Header -->
   <header class="site-header" id="site-header">
     <div class="header-bar">
-      <a class="brand" href="index.html" aria-label="Back to Quiet Gram home">
-        <img src="assets/quiet_gram_logo.jpg" alt="Quiet Gram logo" width="32" height="32">
-        <span class="brand-name">Quiet Gram</span>
+      <a class="brand" href="index.html" aria-label="Back to QuellGram home">
+        <img src="assets/quiet_gram_logo.jpg" alt="QuellGram logo" width="32" height="32">
+        <span class="brand-name">QuellGram</span>
       </a>
       <nav class="desktop-nav" aria-label="Link navigation">
         <a href="index.html">Home</a>
         <a href="index.html#how-to-link">Guide</a>
-        <a href="index.html#downloads" class="header-cta">Download v1.1.0</a>
+        <a href="index.html#downloads" class="header-cta">Download v2.0.0</a>
       </nav>
       <a class="btn btn-sm link-mobile-back" href="index.html">Back</a>
     </div>
@@ -52,7 +52,7 @@
         <!-- STATE A: Explicit Confirmation Gate (NO barcode generated yet) -->
         <section class="link-panel gate-card" id="view-gate" aria-labelledby="gate-heading">
           <div class="gate-logo-ring">
-            <img src="assets/quiet_gram_logo.jpg" alt="Quiet Gram emblem" width="68" height="68">
+            <img src="assets/quiet_gram_logo.jpg" alt="QuellGram emblem" width="68" height="68">
           </div>
           <span class="chapter-tag" style="justify-content:center;">Local-only &middot; Zero cloud</span>
           <h1 class="gate-title" id="gate-heading">
@@ -66,7 +66,7 @@
             <li><span>Fresh 256-bit key generated locally via Web Crypto — never sent to any server</span></li>
             <li><span>Key stays in the private URL fragment (<code>#pair=...</code>), out of server logs</span></li>
             <li><span>Automatically expires in 2 minutes and can be revoked anytime with one tap</span></li>
-            <li><span>Opens the Quiet Gram app if installed, or the app-matched web view with Sync ON</span></li>
+            <li><span>Opens the QuellGram app if installed, or the app-matched web view with Sync ON</span></li>
           </ul>
           <div class="gate-actions">
             <button class="btn btn-primary" id="btn-confirm-generate" type="button">
@@ -113,12 +113,12 @@
               <span class="chapter-tag">Step 02 &middot; Ready</span>
               <h2 id="session-heading">Scan to link this device</h2>
               <p>
-                Point your phone camera or Quiet Gram scanner at this barcode.
+                Point your phone camera or QuellGram scanner at this barcode.
                 The secret key stays strictly inside the URL fragment and expires automatically.
               </p>
               <ol class="session-steps">
                 <li><strong class="num">01</strong><span>Scan the barcode on your mobile device.</span></li>
-                <li><strong class="num">02</strong><span>If <strong>Quiet Gram</strong> is installed, tap to launch directly inside the app.</span></li>
+                <li><strong class="num">02</strong><span>If <strong>QuellGram</strong> is installed, tap to launch directly inside the app.</span></li>
                 <li><strong class="num">03</strong><span>Otherwise, the app-matched web view opens immediately with <strong>Sync ON</strong>.</span></li>
               </ol>
 
@@ -133,12 +133,12 @@
       </div>
 
       <!-- STATE C: App-Matched Linked Companion View (Sync ON) -->
-      <section class="app-shell" id="view-linked" hidden aria-label="Quiet Gram Linked Companion">
+      <section class="app-shell" id="view-linked" hidden aria-label="QuellGram Linked Companion">
         <div class="app-topbar">
           <div class="app-topbar-left">
-            <img src="assets/quiet_gram_logo.jpg" alt="Quiet Gram logo" width="34" height="34">
+            <img src="assets/quiet_gram_logo.jpg" alt="QuellGram logo" width="34" height="34">
             <div>
-              <div class="app-topbar-title">Quiet Gram</div>
+              <div class="app-topbar-title">QuellGram</div>
               <div class="app-sync-badge">
                 <span class="pulse-dot" aria-hidden="true"></span>
                 <span id="linked-sync-label">Sync ON &middot; QG-XXXX</span>
@@ -156,9 +156,9 @@
 
         <div class="app-handoff-banner">
           <span id="handoff-text">
-            <strong>App detected?</strong> Open this session directly in Quiet Gram, or continue using the synced web workspace below.
+            <strong>App detected?</strong> Open this session directly in QuellGram, or continue using the synced web workspace below.
           </span>
-          <a class="btn btn-primary btn-sm" id="btn-open-native-app" href="#">Open in Quiet Gram App</a>
+          <a class="btn btn-primary btn-sm" id="btn-open-native-app" href="#">Open in QuellGram App</a>
         </div>
 
         <div class="app-viewport">
@@ -250,7 +250,7 @@
           </div>
         </div>
 
-        <nav class="app-dock" aria-label="Quiet Gram companion sections">
+        <nav class="app-dock" aria-label="QuellGram companion sections">
           <button type="button" class="active" data-app-tab="todo">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
             <span>To-Do</span>
@@ -279,6 +279,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="qr.js"></script>
-  <script src="link.js?v=1"></script>
+  <script src="link.js?v=2"></script>
 </body>
 </html>

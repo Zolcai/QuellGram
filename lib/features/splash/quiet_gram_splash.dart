@@ -34,7 +34,8 @@ class _QuietGramSplashState extends State<QuietGramSplash>
   bool _done = false;
   bool _timerCancelled = false;
 
-  static const String _brandName = 'QUIET GRAM';
+  static const String _brandName = 'QUELLGRAM';
+  static const String _tagline = 'Productivity to the Next Level';
   static const Color _darkGreen = Color(0xFF1F3D2B);
   static const Color _skyBlue = Color(0xFF4A90C2);
 
@@ -85,7 +86,7 @@ class _QuietGramSplashState extends State<QuietGramSplash>
 
   @override
   Widget build(BuildContext context) {
-    // Animation OFF / reduce-motion: strictly still logo + "QUIET GRAM" name.
+    // Animation OFF / reduce-motion: strictly still logo, "QUELLGRAM", and tagline.
     if (!widget.animate) {
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -104,6 +105,24 @@ class _QuietGramSplashState extends State<QuietGramSplash>
                     fontSize: 30,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 2.2,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  _tagline,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.9,
+                    color: Color(0xFFEADFC8),
+                    shadows: [
+                      Shadow(
+                        color: Color(0x88000000),
+                        blurRadius: 10,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -253,6 +272,36 @@ class _QuietGramSplashState extends State<QuietGramSplash>
                                   ),
                                 );
                               }),
+                            ),
+                            const SizedBox(height: 10),
+                            Builder(
+                              builder: (_) {
+                                final tagT = ((t - 0.72) / 0.18).clamp(0.0, 1.0);
+                                final tagEase = Curves.easeOutCubic.transform(tagT);
+                                return Opacity(
+                                  opacity: tagEase,
+                                  child: Transform.translate(
+                                    offset: Offset(0, (1.0 - tagEase) * 12),
+                                    child: const Text(
+                                      _tagline,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: 0.9,
+                                        color: Color(0xFFF5EBD5),
+                                        shadows: [
+                                          Shadow(
+                                            color: Color(0xA6000000),
+                                            blurRadius: 12,
+                                            offset: Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ],
                         ),

@@ -24,7 +24,7 @@ class BackupService {
     final tables = await database.exportAllTables();
     final payload = {
       'exportedAt': DateTime.now().toIso8601String(),
-      'app': 'QuietGram',
+      'app': 'QuellGram',
       'schemaVersion': 1,
       'settings': settings,
       'pinRecord': pinRecordJson,
@@ -40,7 +40,7 @@ class BackupService {
         .replaceAll(':', '-')
         .split('.')
         .first;
-    final file = File(p.join(dir.path, 'quietgram_backup_$stamp.grove'));
+    final file = File(p.join(dir.path, 'quellgram_backup_$stamp.grove'));
     await file.writeAsString(encryptedContent);
     return file;
   }
@@ -49,15 +49,15 @@ class BackupService {
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path)],
-        subject: 'QuietGram Encrypted Backup',
-        text: 'Encrypted offline backup created by QuietGram.',
+        subject: 'QuellGram Encrypted Backup',
+        text: 'Encrypted offline backup created by QuellGram.',
       ),
     );
   }
 
   Future<String?> pickBackupContent() async {
     final files = await FilePicker.pickFiles(
-      dialogTitle: 'Select QuietGram encrypted backup (.grove)',
+      dialogTitle: 'Select QuellGram encrypted backup (.grove)',
       type: FileType.any,
     );
     if (files.isEmpty) return null;

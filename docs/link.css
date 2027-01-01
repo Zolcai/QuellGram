@@ -1,4 +1,4 @@
-/* Quiet Gram — Dedicated Link a Device & App-Matched Companion Styles */
+/* QuellGram — Dedicated Link a Device & App-Matched Companion Styles */
 
 .link-page-main {
   min-height: 100svh;
@@ -300,7 +300,7 @@
 }
 
 /* ==========================================================================
-   App-Matched Linked Companion View (Looks like Quiet Gram Flutter App)
+   App-Matched Linked Companion View (Looks like QuellGram Flutter App)
    ========================================================================== */
 .app-shell {
   width: min(960px, 100%);

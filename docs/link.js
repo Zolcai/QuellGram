@@ -1,4 +1,4 @@
-/* Quiet Gram — Secure Consent-First QR Pairing & App-Matched Web Companion */
+/* QuellGram — Secure Consent-First QR Pairing & App-Matched Web Companion */
 (function () {
   'use strict';
 
@@ -106,7 +106,7 @@
 
   function buildNativeUri(session) {
     return (
-      'quietgram://pair?v=1&code=' +
+      'quellgram://pair?v=1&code=' +
       encodeURIComponent(session.code) +
       '&key=' +
       encodeURIComponent(session.key) +
@@ -153,8 +153,8 @@
     var qrUrl = buildQrWebUrl(session);
     if (pairCodeEl) pairCodeEl.textContent = session.code;
 
-    if (qrContainer && window.QuietGramQR && typeof window.QuietGramQR.toSVG === 'function') {
-      qrContainer.innerHTML = window.QuietGramQR.toSVG(qrUrl, {
+    if (qrContainer && window.QuellGramQR && typeof window.QuellGramQR.toSVG === 'function') {
+      qrContainer.innerHTML = window.QuellGramQR.toSVG(qrUrl, {
         margin: 3,
         fg: '#0A140E',
         bg: '#F2F0EA',
@@ -207,7 +207,7 @@
     notes: [
       { title: 'Weekend Reset', body: 'Clean desk, review monthly tracker, prepare Monday plan.', tag: 'Pinned · Home', pinned: true, locked: false },
       { title: 'Reading Notes', body: 'Consistency beats intensity. Never skip two days in a row.', tag: 'Work', pinned: false, locked: false },
-      { title: 'Private Journal', body: 'Preview hidden — unlock inside the native Quiet Gram app with your PIN.', tag: 'Locked · Encrypted', pinned: false, locked: true },
+      { title: 'Private Journal', body: 'Preview hidden — unlock inside the native QuellGram app with your PIN.', tag: 'Locked · Encrypted', pinned: false, locked: true },
     ],
   };
 
@@ -466,7 +466,7 @@
               .map(function (n) {
                 return {
                   title: n.is_locked ? 'Locked note' : (n.title || 'Untitled note'),
-                  body: n.is_locked ? 'Preview hidden — unlock inside the native Quiet Gram app.' : 'Loaded locally in your browser.',
+                  body: n.is_locked ? 'Preview hidden — unlock inside the native QuellGram app.' : 'Loaded locally in your browser.',
                   tag: n.is_locked ? 'Locked · Encrypted' : (n.is_pinned ? 'Pinned' : 'Note'),
                   pinned: Boolean(n.is_pinned),
                   locked: Boolean(n.is_locked),

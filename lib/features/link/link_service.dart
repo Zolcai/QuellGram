@@ -33,18 +33,18 @@ class LinkSession {
   /// Safe web/app deep-link QR payload. The 256-bit secret key sits strictly
   /// inside the URL fragment (`#`) so web servers and proxies never receive it.
   String get webQrPayload =>
-      'https://zolcai.github.io/QuiteGram/link.html'
+      'https://zolcai.github.io/QuellGram/link.html'
       '#pair=1&code=${Uri.encodeComponent(code)}'
       '&key=${Uri.encodeComponent(keyHex)}'
       '&t=$unixSeconds';
 
-  /// Native app custom-scheme deep link (`quietgram://pair?...`).
+  /// Native app custom-scheme deep link (`quellgram://pair?...`).
   String get nativeUri =>
-      'quietgram://pair?v=1&code=${Uri.encodeComponent(code)}'
+      'quellgram://pair?v=1&code=${Uri.encodeComponent(code)}'
       '&key=${Uri.encodeComponent(keyHex)}'
       '&t=$unixSeconds';
 
-  /// Direct offline Wi-Fi QR payload (opens Quiet Gram web companion straight
+  /// Direct offline Wi-Fi QR payload (opens QuellGram web companion straight
   /// from the host device with zero internet required).
   String? get lanQrPayload {
     if (lanBaseUrl == null || lanBaseUrl!.isEmpty) return null;
@@ -204,7 +204,7 @@ class LinkService {
     }
 
     return {
-      'app': 'Quiet Gram',
+      'app': 'QuellGram',
       'version': 1,
       'exported_at': DateTime.now().toIso8601String(),
       'tables': {
@@ -219,8 +219,8 @@ class LinkService {
     };
   }
 
-  /// Parses any Quiet Gram pairing link (`https://...#pair=1...`,
-  /// `quietgram://pair?...`, or `http://192.168.x.x:PORT/#code=...&key=...`).
+  /// Parses any QuellGram pairing link (`https://...#pair=1...`,
+  /// `quellgram://pair?...`, or `http://192.168.x.x:PORT/#code=...&key=...`).
   static ParsedPairLink? parsePairingInput(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return null;
@@ -262,7 +262,7 @@ class LinkService {
     );
   }
 
-  /// Fetches a workspace snapshot from another Quiet Gram device over local
+  /// Fetches a workspace snapshot from another QuellGram device over local
   /// Wi-Fi and applies it safely while preserving this device's hidden notes.
   static Future<SyncResult> pullFromDevice(
     String rawLink,
@@ -272,7 +272,7 @@ class LinkService {
     final parsed = parsePairingInput(rawLink);
     if (parsed == null) {
       throw const FormatException(
-        'Enter a valid Quiet Gram Wi-Fi link (http://192.168.x.x:PORT/#pair=1&code=...&key=...).',
+        'Enter a valid QuellGram Wi-Fi link (http://192.168.x.x:PORT/#pair=1&code=...&key=...).',
       );
     }
     if (parsed.origin == null || !parsed.origin!.startsWith('http://')) {
@@ -302,7 +302,7 @@ class LinkService {
       final decoded = jsonDecode(resp.body);
       if (decoded is! Map<String, dynamic> ||
           decoded['tables'] is! Map<String, dynamic>) {
-        throw const FormatException('Invalid Quiet Gram snapshot payload.');
+        throw const FormatException('Invalid QuellGram snapshot payload.');
       }
 
       final incomingTables = Map<String, dynamic>.from(
@@ -373,7 +373,7 @@ class LinkService {
         return;
       }
 
-      // Root route: serve self-contained dark-green/beige Quiet Gram companion.
+      // Root route: serve self-contained dark-green/beige QuellGram companion.
       req.response.headers.contentType = ContentType.html;
       req.response.write(_companionHtml);
       await req.response.close();
@@ -424,7 +424,7 @@ class LinkService {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quiet Gram — Local Wi-Fi Sync</title>
+<title>QuellGram — Local Wi-Fi Sync</title>
 <style>
   :root{color-scheme:dark;}
   *{box-sizing:border-box}
@@ -446,7 +446,7 @@ class LinkService {
 <body>
 <div class="shell">
   <div class="top">
-    <div class="title">Quiet Gram</div>
+    <div class="title">QuellGram</div>
     <div class="pill" id="status">Syncing…</div>
   </div>
   <div class="body">
@@ -481,7 +481,7 @@ class LinkService {
   }
   if(!code || !key){
     statusEl.textContent = 'Missing key';
-    msgEl.textContent = 'Scan a fresh barcode from Quiet Gram to open a synced session.';
+    msgEl.textContent = 'Scan a fresh barcode from QuellGram to open a synced session.';
     return;
   }
   fetch('/api/snapshot?code=' + encodeURIComponent(code), { headers: { 'X-QG-Key': key } })

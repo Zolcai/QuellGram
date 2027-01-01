@@ -1,14 +1,14 @@
 $ErrorActionPreference = 'Stop'
 
-$zip = Get-Item "$HOME\Downloads\QuietGram-windows-x64*.zip" -ErrorAction SilentlyContinue |
+$zip = Get-Item "$HOME\Downloads\QuellGram-windows-x64*.zip" -ErrorAction SilentlyContinue |
     Sort-Object LastWriteTime -Descending |
     Select-Object -First 1
 
 if (-not $zip) {
-    throw "Could not find QuietGram-windows-x64.zip in $HOME\Downloads. Download it from GitHub Releases first."
+    throw "Could not find QuellGram-windows-x64.zip in $HOME\Downloads. Download it from GitHub Releases first."
 }
 
-$installDir = "$env:LOCALAPPDATA\QuietGram"
+$installDir = "$env:LOCALAPPDATA\QuellGram"
 Write-Host "Installing from: $($zip.Name)"
 Unblock-File -Path $zip.FullName
 
@@ -18,20 +18,20 @@ if (Test-Path $installDir) {
 
 Expand-Archive -Path $zip.FullName -DestinationPath $installDir -Force
 
-$exe = Get-ChildItem -Path $installDir -Filter "QuietGram.exe" -Recurse | Select-Object -First 1
+$exe = Get-ChildItem -Path $installDir -Filter "QuellGram.exe" -Recurse | Select-Object -First 1
 if (-not $exe) {
-    throw "QuietGram.exe was not found inside $installDir."
+    throw "QuellGram.exe was not found inside $installDir."
 }
 
 # Create a Desktop shortcut with the proper working directory so all DLLs load.
 $desktop = [Environment]::GetFolderPath('Desktop')
-$shortcutPath = Join-Path $desktop "Quiet Gram.lnk"
+$shortcutPath = Join-Path $desktop "QuellGram.lnk"
 $wsh = New-Object -ComObject WScript.Shell
 $shortcut = $wsh.CreateShortcut($shortcutPath)
 $shortcut.TargetPath = $exe.FullName
 $shortcut.WorkingDirectory = $exe.DirectoryName
 $shortcut.IconLocation = "$($exe.FullName),0"
-$shortcut.Description = "Quiet Gram"
+$shortcut.Description = "QuellGram"
 $shortcut.Save()
 
 Write-Host "Installed to: $($exe.DirectoryName)"

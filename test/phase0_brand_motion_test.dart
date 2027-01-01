@@ -38,7 +38,7 @@ void main() {
     expect(finished, isTrue);
   });
 
-  testWidgets('QuietGramSplash shows still logo and QUIET GRAM when animate is false', (tester) async {
+  testWidgets('QuietGramSplash shows still logo and QUELLGRAM when animate is false', (tester) async {
     bool finished = false;
     await tester.pumpWidget(
       MaterialApp(
@@ -50,7 +50,8 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(QuietGramLogo), findsOneWidget);
-    expect(find.text('QUIET GRAM'), findsAtLeastNWidgets(1));
+    expect(find.text('QUELLGRAM'), findsAtLeastNWidgets(1));
+    expect(find.text('Productivity to the Next Level'), findsOneWidget);
     expect(find.byType(ArticulatedPhoenix), findsNothing);
     await tester.tap(find.byType(QuietGramSplash));
     await tester.pump(const Duration(milliseconds: 700));

@@ -1,4 +1,4 @@
-/* Quiet Gram Website — QR pairing, motion choreography, mobile drawer, interactive status & lightbox. */
+/* QuellGram Website — QR pairing, motion choreography, mobile drawer, interactive status & lightbox. */
 (function () {
   'use strict';
 
@@ -269,7 +269,7 @@
   document.getElementById('btn-load-sample').addEventListener('click', function () {
     backupStatus.hidden = false;
     backupStatus.textContent = 'Showing sample workspace locally in your browser.';
-    renderCompanion('Sample Quiet Gram Workspace', {
+    renderCompanion('Sample QuellGram Workspace', {
       habits: [
         { name: 'Morning Run', type: 'habit', scheduled_hour: 6, scheduled_minute: 30 },
         { name: 'Deep Study', type: 'habit', scheduled_hour: 9, scheduled_minute: 0 },
@@ -300,7 +300,7 @@
         var parsed = JSON.parse(String(reader.result));
         if (parsed.format && parsed.ciphertext) {
           backupStatus.textContent =
-            'Encrypted .grove backup detected. Unlock it in the Quiet Gram app with your PIN — previews stay encrypted here.';
+            'Encrypted .grove backup detected. Unlock it in the QuellGram app with your PIN — previews stay encrypted here.';
           companionPanel.classList.remove('open');
           return;
         }
@@ -381,10 +381,10 @@
 
   /* ---------------- Platform Install Guide Modal ---------------- */
   var WINDOWS_PS_CMD =
-    '$z = Get-Item "$HOME\\Downloads\\QuietGram-windows-x64*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1; ' +
-    'Unblock-File $z; Remove-Item "$env:LOCALAPPDATA\\QuietGram" -Recurse -Force -ErrorAction SilentlyContinue; ' +
-    'Expand-Archive $z "$env:LOCALAPPDATA\\QuietGram" -Force; ' +
-    '$exe = Get-ChildItem "$env:LOCALAPPDATA\\QuietGram" -Filter "QuietGram.exe" -Recurse | Select-Object -First 1; ' +
+    '$z = Get-Item "$HOME\\Downloads\\QuellGram-windows-x64*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1; ' +
+    'Unblock-File $z; Remove-Item "$env:LOCALAPPDATA\\QuellGram" -Recurse -Force -ErrorAction SilentlyContinue; ' +
+    'Expand-Archive $z "$env:LOCALAPPDATA\\QuellGram" -Force; ' +
+    '$exe = Get-ChildItem "$env:LOCALAPPDATA\\QuellGram" -Filter "QuellGram.exe" -Recurse | Select-Object -First 1; ' +
     'Start-Process $exe.FullName -WorkingDirectory $exe.DirectoryName';
 
   var INSTALL_GUIDES = {
@@ -392,31 +392,31 @@
       badge: 'Android · APK · 65.5 MiB',
       title: 'How to install on Android',
       lead: 'Download the APK directly from our GitHub release and sideload it in under a minute.',
-      url: 'https://github.com/Zolcai/QuiteGram/releases/download/v1.1.0/QuietGram-release.apk',
+      url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-release.apk',
       dlLabel: 'Download APK',
       sha: 'e63568b9eaa67e9e1d5231db5bcfa6626d6b5aaa85a96c2046958ff1c74fc7d5',
       steps: [
-        ['Download the APK file.', ' Tap "Download APK" and wait for QuietGram-release.apk to finish downloading.'],
+        ['Download the APK file.', ' Tap "Download APK" and wait for QuellGram-release.apk to finish downloading.'],
         ['Open the downloaded file', ' from your browser Downloads bar or your phone’s Files app.'],
         ['Allow unknown apps if prompted:', ' tap Settings, enable "Allow from this source" for your browser or Files app, then go back.'],
-        ['Tap Install', ' and wait a few seconds. When finished, open Quiet Gram from your home screen.'],
+        ['Tap Install', ' and wait a few seconds. When finished, open QuellGram from your home screen.'],
       ],
-      tip: 'Play Protect note: Because Quiet Gram is distributed directly instead of the Play Store, Android may ask "Install anyway" (under More details). Verify the SHA-256 checksum below if you want extra confirmation.',
+      tip: 'Play Protect note: Because QuellGram is distributed directly instead of the Play Store, Android may ask "Install anyway" (under More details). Verify the SHA-256 checksum below if you want extra confirmation.',
     },
     windows: {
       badge: 'Windows x64 · ZIP (not APK) · 16.5 MiB',
       title: 'How to install on Windows',
-      lead: 'Windows uses a portable .zip folder — not an APK. Never run QuietGram.exe from inside the unextracted ZIP, or Windows will report missing DLL files.',
-      url: 'https://github.com/Zolcai/QuiteGram/releases/download/v1.1.0/QuietGram-windows-x64.zip',
+      lead: 'Windows uses a portable .zip folder — not an APK. Never run QuellGram.exe from inside the unextracted ZIP, or Windows will report missing DLL files.',
+      url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-windows-x64.zip',
       dlLabel: 'Download ZIP',
       sha: '51a5b085321212b51d04d417d73b9f46866c1869112f5d1c4aadf6c070e50105',
       cmdLabel: 'One-line PowerShell install & launch',
       cmd: WINDOWS_PS_CMD,
       steps: [
-        ['Download QuietGram-windows-x64.zip.', ' Save it to your Downloads folder.'],
+        ['Download QuellGram-windows-x64.zip.', ' Save it to your Downloads folder.'],
         ['Unblock & extract the entire folder:', ' right-click the ZIP, choose Properties, check "Unblock" (if shown) and click OK. Then right-click the ZIP and choose "Extract All…".'],
-        ['Or use the PowerShell command below:', ' open PowerShell, paste the command, and press Enter — it unblocks, extracts to %LOCALAPPDATA%\\QuietGram, and launches Quiet Gram automatically.'],
-        ['Run QuietGram.exe from the extracted folder', ' (keep all DLL files and the data folder next to it).'],
+        ['Or use the PowerShell command below:', ' open PowerShell, paste the command, and press Enter — it unblocks, extracts to %LOCALAPPDATA%\\QuellGram, and launches QuellGram automatically.'],
+        ['Run QuellGram.exe from the extracted folder', ' (keep all DLL files and the data folder next to it).'],
       ],
       tip: 'SmartScreen note: If Windows Defender SmartScreen shows "Windows protected your PC" for an unsigned open release, click "More info" → "Run anyway". Visual C++ runtime DLLs are already bundled inside.',
     },
@@ -424,15 +424,15 @@
       badge: 'macOS · ZIP · 26.4 MiB',
       title: 'How to install on macOS',
       lead: 'Unzip the macOS release archive, move the app bundle to Applications, and approve it once in Gatekeeper.',
-      url: 'https://github.com/Zolcai/QuiteGram/releases/download/v1.1.0/QuietGram-macos.zip',
+      url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-macos.zip',
       dlLabel: 'Download ZIP',
       sha: '4df7239f9b1bd18f0e3eecc2dea6304d542194279de09832bf5a3f8d0b41e18d',
       cmdLabel: 'Optional Terminal fix (if macOS says damaged)',
-      cmd: 'xattr -dr com.apple.quarantine "/Applications/Quiet Gram.app"',
+      cmd: 'xattr -dr com.apple.quarantine "/Applications/QuellGram.app"',
       steps: [
-        ['Download QuietGram-macos.zip', ' and double-click it in Finder to unzip Quiet Gram.app.'],
-        ['Drag Quiet Gram.app', ' into your Applications folder so it stays easy to find.'],
-        ['Open it the first time:', ' Control-click (right-click) Quiet Gram.app → Open → Open. On macOS Sequoia, go to System Settings → Privacy & Security and click "Open Anyway".'],
+        ['Download QuellGram-macos.zip', ' and double-click it in Finder to unzip QuellGram.app.'],
+        ['Drag QuellGram.app', ' into your Applications folder so it stays easy to find.'],
+        ['Open it the first time:', ' Control-click (right-click) QuellGram.app → Open → Open. On macOS Sequoia, go to System Settings → Privacy & Security and click "Open Anyway".'],
         ['Launch normally', ' from Spotlight or Launchpad after the first approval.'],
       ],
       tip: 'Why this prompt appears: This build is not notarized with a paid Apple Developer certificate. You can verify the file integrity using the SHA-256 checksum below.',
@@ -441,11 +441,11 @@
       badge: 'iOS · Unsigned IPA · 13.5 MiB',
       title: 'How to install on iOS',
       lead: 'iPhones and iPads require apps to be signed with an Apple ID before opening. Use a trusted sideloading tool or Xcode.',
-      url: 'https://github.com/Zolcai/QuiteGram/releases/download/v1.1.0/QuietGram-ios-unsigned.ipa',
+      url: 'https://github.com/Zolcai/QuellGram/releases/download/v2.0.0/QuellGram-ios-unsigned.ipa',
       dlLabel: 'Download IPA',
       sha: 'e7fd451ba6d57efae6925544f8bd910b65d9d77687295f26bccd69a6a271cc80',
       steps: [
-        ['Download QuietGram-ios-unsigned.ipa', ' to a Mac or Windows PC (or directly to Files on your iPhone).'],
+        ['Download QuellGram-ios-unsigned.ipa', ' to a Mac or Windows PC (or directly to Files on your iPhone).'],
         ['Install via AltStore or Sideloadly:', ' connect your iPhone, sign in with your own Apple ID inside the tool, and select the downloaded IPA to sign and install it.'],
         ['Or re-sign in Xcode (Mac):', ' open the source project, select your Personal Team under Signing & Capabilities, and run on your device.'],
         ['Trust your developer certificate:', ' on your iPhone go to Settings → General → VPN & Device Management, trust your Apple ID profile, and enable Developer Mode if iOS asks.'],
@@ -540,7 +540,7 @@
       badge: 'Privacy Policy · Effective 2027',
       title: 'Privacy Policy',
       sections: [
-        ['No Personal Data Collected', 'Quiet Gram is a fully offline productivity app. We do not collect, transmit, sell, or store any of your habits, tasks, notes, focus sessions, PINs, or device identifiers on external servers.'],
+        ['No Personal Data Collected', 'QuellGram is a fully offline productivity app. We do not collect, transmit, sell, or store any of your habits, tasks, notes, focus sessions, PINs, or device identifiers on external servers.'],
         ['On-Device Encryption', 'Your locked and hidden notes are encrypted on your own device using AES-256-GCM with a key derived from your PIN via salted PBKDF2-HMAC-SHA256. Because we never hold your PIN or data, a forgotten PIN cannot be recovered by us.'],
         ['Website Cookies & Analytics', 'This website sets zero cookies, runs zero analytics or tracking scripts, shows zero ads, and uses zero AI services. QR pairing codes are generated locally in your browser with no network requests.'],
         ['Third-Party Infrastructure', 'Static pages and release files are currently served over HTTPS by GitHub (Microsoft). Web typography (Cormorant Garamond and Plus Jakarta Sans) is loaded from Google Fonts. Standard server access logs on those hosts are governed by their respective privacy policies.'],
@@ -550,10 +550,10 @@
       badge: 'Terms & Copyright · Original Work',
       title: 'Terms & Copyright',
       sections: [
-        ['Copyright Notice', '© 2026–2027 Quiet Gram. The Quiet Gram name, original source code, app design, logo, Phoenix mascot artwork, screenshots, and written website copy are original works protected under copyright law.'],
-        ['Permitted Use', 'You may download and use Quiet Gram for free on your personal devices. Please do not republish copies of this website, remove attribution, or distribute modified installers under the Quiet Gram name without permission.'],
+        ['Copyright Notice', '© 2026–2027 QuellGram. The QuellGram name, original source code, app design, logo, Phoenix mascot artwork, screenshots, and written website copy are original works protected under copyright law.'],
+        ['Permitted Use', 'You may download and use QuellGram for free on your personal devices. Please do not republish copies of this website, remove attribution, or distribute modified installers under the QuellGram name without permission.'],
         ['Third-Party Open Assets', 'Typography uses Cormorant Garamond and Plus Jakarta Sans under the SIL Open Font License (OFL). In-app iconography uses Material Design Icons under their open-source license. Botanical backgrounds are served locally with optimized WebP/JPEG delivery.'],
-        ['No Warranty', 'Quiet Gram is provided "as is" without warranties of any kind. Please export encrypted .grove backups periodically to protect important notes and habit history.'],
+        ['No Warranty', 'QuellGram is provided "as is" without warranties of any kind. Please export encrypted .grove backups periodically to protect important notes and habit history.'],
       ],
     },
   };

@@ -1,10 +1,10 @@
-# Contributing to Quiet Gram
+# Contributing to QuellGram
 
-Thanks for taking an interest in improving **Quiet Gram**!
+Thanks for taking an interest in improving **QuellGram**!
 
 ## Core Principles
 
-Before opening a pull request, please make sure your change respects Quiet Gram's core promises:
+Before opening a pull request, please make sure your change respects QuellGram's core promises:
 
 - **100% offline-first:** No cloud accounts, tracking, ads, analytics, or external data collection.
 - **Cross-platform:** Keep Android, Windows, macOS, and iOS builds clean and responsive in portrait and landscape.
@@ -14,8 +14,8 @@ Before opening a pull request, please make sure your change respects Quiet Gram'
 ## Local Setup
 
 ```bash
-git clone https://github.com/Zolcai/QuiteGram.git
-cd QuiteGram
+git clone https://github.com/Zolcai/QuellGram.git
+cd QuellGram
 flutter pub get
 flutter analyze --no-fatal-infos
 flutter test --timeout=30s

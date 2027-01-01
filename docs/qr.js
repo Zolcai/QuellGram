@@ -1,5 +1,5 @@
 /*
- * Quiet Gram QR Code Encoder (pure JS, zero external dependencies).
+ * QuellGram QR Code Encoder (pure JS, zero external dependencies).
  * Implements ISO/IEC 18004 Byte mode, Error Correction Level M, Versions 1-10.
  * Written cleanly from the open QR specification so there are no third-party
  * copyright or licensing restrictions.
@@ -435,7 +435,7 @@
     }
     return (
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + total +
-      '" shape-rendering="crispEdges" role="img" aria-label="Quiet Gram pairing QR code">' +
+      '" shape-rendering="crispEdges" role="img" aria-label="QuellGram pairing QR code">' +
       '<rect width="' + total + '" height="' + total + '" fill="' + bg + '"/>' +
       '<path d="' + d.join('') + '" fill="' + fg + '"/>' +
       '</svg>'
@@ -444,5 +444,5 @@
 
   var api = { encode: encode, toSVG: toSVG, rsComputeEC: rsComputeEC };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.QuietGramQR = api;
+  root.QuellGramQR = api;
 })(typeof window !== 'undefined' ? window : globalThis);
