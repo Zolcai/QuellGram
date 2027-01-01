@@ -1,6 +1,10 @@
 # Quiet Gram
 
-Quiet Gram is a fully offline productivity app built with Flutter (Android, Windows, macOS, and unsigned iOS). All data stays on the device with no accounts, ads, analytics, cloud sync, or AI features.
+**Quiet Gram** (also searched as **QuietGram**, **QuiteGram**, or **Quite Gram** by **Zolcai**) is a fully offline productivity app built with Flutter for **Android, Windows, macOS, and unsigned iOS**. All data stays on your own devices with no accounts, ads, analytics, cloud servers, or AI features.
+
+- **Official Website & Web Link Page:** https://zolcai.github.io/QuiteGram/
+- **Link a Device Page (consent-first QR):** https://zolcai.github.io/QuiteGram/link.html
+- **Downloads (Releases):** https://github.com/Zolcai/QuiteGram/releases
 
 ## Screenshots
 
@@ -23,13 +27,15 @@ Quiet Gram is a fully offline productivity app built with Flutter (Android, Wind
 - **Monthly Tracker**: Habits auto-sync both ways with To-Do (tasks stay in To-Do). Supports portrait and landscape rotation, fixed habit names while dates scroll, exact month lengths including leap years, split cells for postponed days, flame feather at 100%, monthly report, notes, and editable motto/quote.
 - **Notes**: Two-column responsive card grid with categories (deleting a category keeps its notes), sorting, rich text editor (bold, italic, underline, fonts, size, alignment, highlight, text colour, lists, checklists, note colour), trash with restore, pinning, locked notes (PIN/biometrics, no preview), and hidden notes excluded from normal lists and search.
 - **Pomodoro**: Mechanical 3D split-flap flip clock (`MM | SS`, or `HH | MM | SS` for durations of 1 hour or more), defaults `25 / 5 / 15` minutes, four modes (Pomodoro, Stopwatch, Countdown, Intervals), tags, session history, optional habit/task link, monochrome default plus preset and custom photo themes with auto-contrast font colour, local notifications, and a pure-focus landscape maximize mode (tap for controls, double-tap to pause/resume).
-- **Monthly Progress**: Daily and monthly completion charts, Pomodoro focus time, editable quote, four-stage Phoenix growth (ashes, egg, chick, full Phoenix), and a three-dot menu for Dark/Light theme, Animation toggle, Hidden Notes, Change PIN, section colour, and encrypted backup.
-- **Brand & Onboarding**: Uses the exact Quiet Gram logo (safe-area adaptive icon) and Phoenix mascot artwork across a 3-second skippable sky-rise loading screen, a seven-step animated first-time tutorial (replayable from To-Do Help), and subtle per-section accents. Respects the in-app Animation switch and OS reduce-motion settings.
+- **Monthly Progress**: Daily and monthly completion charts, Pomodoro focus time, editable quote, four-stage Phoenix growth (ashes, egg, chick, full Phoenix), and a three-dot menu for Dark/Light theme, Animation toggle, Hidden Notes, Link a Device, Change PIN, section colour, and encrypted backup.
+- **Link a Device (Local Wi-Fi Sync)**: Available inside the three-dot menu across To-Do, Notes, Pomodoro, Progress, and the Tracker toolbar on all four platforms. Asks *"Do you want to generate the barcode to connect to this device?"* before generating a temporary 2-minute 256-bit key in the URL fragment (`#pair=1...`), hosts a temporary local Wi-Fi companion server when confirmed, supports pulling snapshots directly between Quiet Gram devices over Wi-Fi, and strictly excludes hidden notes.
+- **Brand & Onboarding**: Uses the exact Quiet Gram logo (safe-area adaptive icon) and Phoenix mascot artwork across a 3-second skippable sky-rise loading screen, an eight-step animated first-time tutorial (replayable from To-Do Help), and subtle per-section accents. Respects the in-app Animation switch and OS reduce-motion settings.
 - **Security & Backup**: First-use PIN hashed with salted PBKDF2-HMAC-SHA256 wrapping a 256-bit DEK; locked and hidden notes are encrypted with AES-256-GCM. Supports encrypted offline `.grove` backup export and import. Note: forgetting the PIN may result in permanent loss of locked and hidden notes.
 
 ## Project Structure
 
 ```text
+docs/                          Quiet Gram website, link.html QR flow & screenshots
 lib/
   app.dart                     Root app shell and splash/tutorial gating
   main.dart                    Orientation, notifications, DB and state startup
@@ -42,6 +48,7 @@ lib/
     theme/                     Dark/light themes and luminance contrast helpers
     widgets/                   Adaptive shell, gradient dock, colour wheel, status glyphs
   features/
+    link/                      Consent-first Link a Device QR flow & local Wi-Fi sync
     notes/                     Notes grid, editor, categories, trash, hidden vault
     pomodoro/                  3D flip clock, timer controller, settings, stats, themes
     progress/                  Daily/monthly charts, Phoenix stages, settings menu
@@ -50,7 +57,7 @@ lib/
     splash/                    3-second sky-rise Phoenix loading screen
     todo/                      Daily list, item editor, searchable MDI icon picker
     tracker/                   Portrait/landscape monthly habit tracker
-    tutorial/                  One-time animated 7-step beginner guide
+    tutorial/                  One-time animated 8-step beginner guide
 test/                          Widget and unit tests across all sections
 assets/
   fonts/                       Bundled Material Design Icons webfont
@@ -104,7 +111,7 @@ flutter build macos --release
 flutter build ios --release --no-codesign
 ```
 
-Pushing a version tag (e.g. `v1.0.0`) or manually triggering `.github/workflows/release.yml` in the **Actions** tab builds all four platforms in parallel and attaches them to the GitHub Release:
+Pushing a version tag (e.g. `v1.1.0`) or manually triggering `.github/workflows/release.yml` in the **Actions** tab builds all four platforms in parallel and attaches them to the GitHub Release:
 - `QuietGram-release.apk` — Android (signed with default debug keystore; configure `android/key.properties` before Play Store distribution)
 - `QuietGram-windows-x64.zip` — Windows x64 (`QuietGram.exe`)
 - `QuietGram-macos.zip` — macOS (`Quiet Gram.app`; right-click > Open if Gatekeeper prompts)

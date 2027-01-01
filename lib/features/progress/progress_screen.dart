@@ -9,6 +9,7 @@ import '../../core/theme/color_utils.dart';
 import '../../core/theme/grove_theme.dart';
 import '../../core/widgets/color_wheel_dialog.dart';
 import '../../core/widgets/motion_helpers.dart';
+import '../link/link_device_screen.dart';
 import '../notes/hidden_notes_screen.dart';
 import '../security/pin_lock_screen.dart';
 import '../settings/backup_sheet.dart';
@@ -452,6 +453,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
                                 );
                               } else if (v == 'backup') {
                                 if (mounted) await BackupSheet.show(context);
+                              } else if (v == 'link') {
+                                if (mounted) await LinkDeviceScreen.open(context);
                               }
                             },
                             itemBuilder: (_) => [
@@ -493,6 +496,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
                                   dense: true,
                                   leading: Icon(Icons.visibility_off_outlined),
                                   title: Text('Hidden Notes'),
+                                ),
+                              ),
+                              const PopupMenuItem(
+                                value: 'link',
+                                child: ListTile(
+                                  dense: true,
+                                  leading: Icon(Icons.devices_rounded),
+                                  title: Text('Link a Device'),
                                 ),
                               ),
                               const PopupMenuDivider(),

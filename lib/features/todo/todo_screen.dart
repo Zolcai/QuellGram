@@ -10,6 +10,7 @@ import '../../core/theme/grove_theme.dart';
 import '../../core/widgets/color_wheel_dialog.dart';
 import '../../core/widgets/motion_helpers.dart';
 import '../../core/widgets/status_glyph.dart';
+import '../link/link_device_screen.dart';
 import '../tutorial/quiet_gram_tutorial.dart';
 import 'habit_editor_sheet.dart';
 import 'mdi_icon_picker.dart';
@@ -259,6 +260,8 @@ class _TodoScreenState extends State<TodoScreen> {
             } else if (v == 'today') {
               setState(() => _selectedDate = today);
               _centerOnSelected();
+            } else if (v == 'link') {
+              if (mounted) await LinkDeviceScreen.open(context);
             }
           },
           itemBuilder: (_) => [
@@ -276,6 +279,14 @@ class _TodoScreenState extends State<TodoScreen> {
                 dense: true,
                 leading: Icon(Icons.today_rounded),
                 title: Text('Jump to today'),
+              ),
+            ),
+            const PopupMenuItem(
+              value: 'link',
+              child: ListTile(
+                dense: true,
+                leading: Icon(Icons.devices_rounded),
+                title: Text('Link a Device'),
               ),
             ),
           ],

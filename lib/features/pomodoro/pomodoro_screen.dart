@@ -9,6 +9,7 @@ import '../../core/brand/phoenix_mascot.dart';
 import '../../core/data/models.dart';
 import '../../core/state/app_state.dart';
 import '../../core/widgets/motion_helpers.dart';
+import '../link/link_device_screen.dart';
 import 'flip_clock.dart';
 import 'pomodoro_controller.dart';
 import 'pomodoro_settings_sheet.dart';
@@ -402,6 +403,8 @@ class _PomodoroScreenState extends State<PomodoroScreen>
                               c.reset();
                             } else if (v == 'skip') {
                               c.skip();
+                            } else if (v == 'link') {
+                              LinkDeviceScreen.open(context);
                             }
                           },
                           itemBuilder: (_) => [
@@ -415,6 +418,20 @@ class _PomodoroScreenState extends State<PomodoroScreen>
                                 ),
                                 title: Text(
                                   'Themes & image',
+                                  style: TextStyle(color: spec.fontColor),
+                                ),
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: 'link',
+                              child: ListTile(
+                                dense: true,
+                                leading: Icon(
+                                  Icons.devices_rounded,
+                                  color: spec.fontColor,
+                                ),
+                                title: Text(
+                                  'Link a Device',
                                   style: TextStyle(color: spec.fontColor),
                                 ),
                               ),

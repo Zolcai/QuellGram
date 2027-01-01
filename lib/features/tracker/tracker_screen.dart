@@ -9,6 +9,7 @@ import '../../core/theme/grove_theme.dart';
 import '../../core/widgets/color_wheel_dialog.dart';
 import '../../core/widgets/motion_helpers.dart';
 import '../../core/widgets/status_glyph.dart';
+import '../link/link_device_screen.dart';
 import '../todo/habit_editor_sheet.dart';
 
 /// S2: Monthly Habit Tracker — works cleanly in BOTH portrait and landscape!
@@ -469,6 +470,15 @@ class _TrackerScreenState extends State<TrackerScreen> {
                           ),
                         ],
                       ),
+                    ),
+                    const SizedBox(width: 8),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                      onPressed: () => LinkDeviceScreen.open(context),
+                      icon: const Icon(Icons.devices_rounded, size: 17),
+                      label: const Text('Link'),
                     ),
                   ],
                 ),

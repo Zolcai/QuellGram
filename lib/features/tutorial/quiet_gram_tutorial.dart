@@ -151,6 +151,19 @@ class _QuietGramTutorialScreenState extends State<QuietGramTutorialScreen>
             'Export and restore all your offline data anytime.'),
       ],
     ),
+    _TutorialStepSpec(
+      title: 'Link a Device (Local Wi-Fi)',
+      subtitle: 'Connect phone, tablet, and laptop privately — zero cloud.',
+      accent: Color(0xFF4FC07B),
+      points: [
+        _TutorialPoint(Icons.more_vert_rounded, 'Open Link a Device',
+            'Find it in the three-dot menu across To-Do, Notes, Pomodoro, Progress & Tracker.'),
+        _TutorialPoint(Icons.verified_user_outlined, 'Confirm before generating',
+            'No barcode appears until you tap "Yes, generate barcode".'),
+        _TutorialPoint(Icons.wifi_rounded, 'Direct Wi-Fi sync',
+            'Scan or paste the temporary 2-minute link to mirror habits, marks & notes. Hidden notes stay private.'),
+      ],
+    ),
   ];
 
   late final PageController _pageCtrl;
@@ -590,10 +603,74 @@ class _QuietGramTutorialScreenState extends State<QuietGramTutorialScreen>
             3 => _heroTracker(accent, t, isDark),
             4 => _heroNotes(accent, pulse, isDark),
             5 => _heroPomodoroProgress(accent, pulse, isDark, animate),
-            _ => _heroSecurity(accent, pulse, isDark),
+            6 => _heroSecurity(accent, pulse, isDark),
+            _ => _heroLinkDevice(accent, pulse, isDark, animate),
           },
         );
       },
+    );
+  }
+
+  Widget _heroLinkDevice(
+    Color accent,
+    double pulse,
+    bool isDark,
+    bool animate,
+  ) {
+    final glowScale = animate ? 0.94 + (pulse * 0.12) : 1.0;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            Transform.scale(
+              scale: glowScale,
+              child: Container(
+                width: 118,
+                height: 118,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: accent.withValues(alpha: 0.38),
+                    width: 2,
+                  ),
+                ),
+              ),
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.phone_android_rounded, size: 34, color: accent),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.qr_code_2_rounded,
+                  size: 48,
+                  color: isDark ? GroveTheme.brandBeige : GroveTheme.brandGreen,
+                ),
+                const SizedBox(width: 8),
+                Icon(Icons.laptop_rounded, size: 34, color: accent),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.16),
+            borderRadius: BorderRadius.circular(99),
+          ),
+          child: Text(
+            '256-bit local key · 2 min expiry',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: accent,
+            ),
+          ),
+        ),
+      ],
     );
   }
 

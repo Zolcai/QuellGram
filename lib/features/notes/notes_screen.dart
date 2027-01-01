@@ -7,6 +7,7 @@ import '../../core/state/app_state.dart';
 import '../../core/theme/color_utils.dart';
 import '../../core/theme/grove_theme.dart';
 import '../../core/widgets/color_wheel_dialog.dart';
+import '../link/link_device_screen.dart';
 import '../security/pin_lock_screen.dart';
 import 'category_manager_sheet.dart';
 import 'note_editor_screen.dart';
@@ -221,6 +222,9 @@ class _NotesScreenState extends State<NotesScreen> {
                     ),
                   );
                   break;
+                case 'link':
+                  if (mounted) await LinkDeviceScreen.open(context);
+                  break;
               }
             },
             itemBuilder: (_) => [
@@ -252,6 +256,10 @@ class _NotesScreenState extends State<NotesScreen> {
               const PopupMenuItem(
                 value: 'color',
                 child: Text('Section colour'),
+              ),
+              const PopupMenuItem(
+                value: 'link',
+                child: Text('Link a Device'),
               ),
               PopupMenuItem(
                 value: 'pin',

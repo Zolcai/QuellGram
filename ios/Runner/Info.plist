@@ -12,6 +12,19 @@
 	<string>Unlock your encrypted notes using Face ID or Touch ID.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose a custom background photo for your Pomodoro timer.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Connect to your own Quiet Gram devices over local Wi-Fi to sync habits, notes, and focus sessions offline.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.quietgram.pair</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>quietgram</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

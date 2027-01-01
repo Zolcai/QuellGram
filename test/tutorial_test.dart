@@ -5,7 +5,7 @@ import 'test_helpers.dart';
 
 void main() {
   testWidgets(
-    'Tutorial steps through all 7 unique screens, cycles interactive status demo, and completes cleanly',
+    'Tutorial steps through all 8 unique screens, cycles interactive status demo, and completes cleanly',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -25,14 +25,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       // Step 1: Welcome
-      expect(find.text('1 / 7'), findsOneWidget);
+      expect(find.text('1 / 8'), findsOneWidget);
       expect(find.text('Welcome to Quiet Gram'), findsOneWidget);
 
       // Step 2: Interactive status marks demo
       await tester.tap(find.byKey(const Key('tutorial_next_btn')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('2 / 7'), findsOneWidget);
+      expect(find.text('2 / 8'), findsOneWidget);
       expect(find.text('Status Marks & Tap Cycle'), findsOneWidget);
       expect(find.text('Empty — tap to try'), findsOneWidget);
 
@@ -52,19 +52,20 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.text('4 / 4 · Repeat next day'), findsOneWidget);
 
-      // Step 3 -> 7
+      // Step 3 -> 8
       final titles = [
         'Daily To-Do List',
         'Monthly Tracker',
         'Notes & Privacy',
         'Pomodoro & Progress',
         'Customize, PIN & Backup',
+        'Link a Device (Local Wi-Fi)',
       ];
       for (int i = 0; i < titles.length; i++) {
         await tester.tap(find.byKey(const Key('tutorial_next_btn')));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
-        expect(find.text('${i + 3} / 7'), findsOneWidget);
+        expect(find.text('${i + 3} / 8'), findsOneWidget);
         expect(find.text(titles[i]), findsOneWidget);
       }
 
