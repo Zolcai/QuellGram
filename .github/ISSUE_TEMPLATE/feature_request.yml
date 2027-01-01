@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an offline-first improvement for Quiet Gram
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      placeholder: Describe what feels frustrating or missing today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      placeholder: Describe how you would like it to work (keeping Quiet Gram 100% offline).
+    validations:
+      required: true
+  - type: checkboxes
+    id: offline
+    attributes:
+      label: Core principle check
+      options:
+        - label: This suggestion works completely offline with no ads, accounts, or cloud servers.
+          required: true
