@@ -10,7 +10,7 @@
 [![Latest Release](https://img.shields.io/github/v/release/Zolcai/QuellGram?color=1F3D2B&label=Release)](https://github.com/Zolcai/QuellGram/releases/latest)
 [![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20Windows%20%7C%20macOS%20%7C%20iOS-C8B48A?labelColor=1F3D2B)](#downloads-v110)
 [![Flutter](https://img.shields.io/badge/Built%20with-Flutter%20%2F%20Dart-4A90C2?labelColor=0D1712)](https://flutter.dev)
-[![Tests](https://img.shields.io/badge/Tests-26%20passing-4FC07B?labelColor=0D1712)](#build-from-source)
+[![Tests](https://img.shields.io/badge/Tests-28%20passing-4FC07B?labelColor=0D1712)](#build-from-source)
 [![Offline](https://img.shields.io/badge/Privacy-100%25%20Offline-1F3D2B)](#security--encryption)
 [![Website](https://img.shields.io/badge/Website-Live-C8B48A?labelColor=0D1712)](https://zolcai.github.io/QuellGram/)
 
@@ -56,18 +56,18 @@
 
 ---
 
-## Downloads (`v2.1.0`)
+## Downloads (`v2.2.0`)
 
 All binaries are compiled automatically on GitHub Actions with verifiable SHA-256 checksums.
 
 | Platform | File | Size | SHA-256 | Notes |
 | :--- | :--- | :---: | :--- | :--- |
-| **Android** | [`QuellGram-release.apk`](https://github.com/Zolcai/QuellGram/releases/download/v2.1.0/QuellGram-release.apk) | `81.2 MiB` | `ac61aa723ef96203d8926ac8e2762c562fd44babd9d945053216a94145b1d2d5` | Direct APK (debug keystore) |
-| **Windows (x64)** | [`QuellGram-windows-x64.zip`](https://github.com/Zolcai/QuellGram/releases/download/v2.1.0/QuellGram-windows-x64.zip) | `16.5 MiB` | `9ffefc54be3b5c0c0603d6b33da9f0552d61e3ed7285d360830d66a23794e208` | Portable ZIP (not APK); VC++ DLLs bundled |
-| **macOS** | [`QuellGram-macos.zip`](https://github.com/Zolcai/QuellGram/releases/download/v2.1.0/QuellGram-macos.zip) | `26.6 MiB` | `2554ad1a1240f9eba6879896d949bedf96fae47d78d423dafe477c8bbb5785f9` | Unzip & move `QuellGram.app` to Applications |
-| **iOS (unsigned)** | [`QuellGram-ios-unsigned.ipa`](https://github.com/Zolcai/QuellGram/releases/download/v2.1.0/QuellGram-ios-unsigned.ipa) | `13.7 MiB` | `8c79b1e1707cfa94bb14d4cef11a1e9c90e6be1182f51ffe9fb3852e35760007` | Sideload with AltStore, Sideloadly, or Xcode |
+| **Android** | [`QuellGram-release.apk`](https://github.com/Zolcai/QuellGram/releases/download/v2.2.0/QuellGram-release.apk) | `81.3 MiB` | `5faed32fc5bdf606caef6a2a461eddccb3362d24bd8c986e955200197160ba5f` | Direct APK (debug keystore) |
+| **Windows (x64)** | [`QuellGram-windows-x64.zip`](https://github.com/Zolcai/QuellGram/releases/download/v2.2.0/QuellGram-windows-x64.zip) | `16.5 MiB` | `bb456fa9d1db54ff9e9e25b605568aafa94176c7134c83c39b5391c97fbe8b7e` | Portable ZIP (not APK); VC++ DLLs bundled |
+| **macOS** | [`QuellGram-macos.zip`](https://github.com/Zolcai/QuellGram/releases/download/v2.2.0/QuellGram-macos.zip) | `26.6 MiB` | `11aa8faac7200bca2d14d6313cbdca3387dbb63ac83fd26f389ae227d21106c9` | Unzip & move `QuellGram.app` to Applications |
+| **iOS (unsigned)** | [`QuellGram-ios-unsigned.ipa`](https://github.com/Zolcai/QuellGram/releases/download/v2.2.0/QuellGram-ios-unsigned.ipa) | `13.7 MiB` | `4e5c8678bbc337e77b2a6d81351d83a54ee5e6c076a7144b7ae2ce857f9b39e5` | Sideload with AltStore, Sideloadly, or Xcode |
 
-Each download also has a matching `.sha256` file on the [v2.1.0 Release page](https://github.com/Zolcai/QuellGram/releases/tag/v2.1.0).
+Each download also has a matching `.sha256` file on the [v2.2.0 Release page](https://github.com/Zolcai/QuellGram/releases/tag/v2.2.0).
 
 ---
 
@@ -228,7 +228,7 @@ lib/
     tracker/                   Portrait & landscape monthly habit tracker
     tutorial/                  8-step animated first-time beginner guide
 scripts/windows/               PowerShell installer & Desktop shortcut script
-test/                          26 unit & widget tests across all sections
+test/                          28 unit & widget tests across all sections
 ```
 
 ---
@@ -241,7 +241,7 @@ Prerequisites:
 - Visual Studio Build Tools (Windows) or Xcode (macOS / iOS)
 
 ```bash
-# Install dependencies, analyze, and run all 26 tests
+# Install dependencies, analyze, and run all 28 tests
 flutter pub get
 flutter analyze --no-fatal-infos
 flutter test --timeout=30s
@@ -253,7 +253,7 @@ flutter build macos --release               # macOS
 flutter build ios --release --no-codesign   # Unsigned iOS IPA
 ```
 
-Pushing a version tag (for example `v2.1.0`) or manually triggering `.github/workflows/release.yml` builds all four platforms in parallel and attaches the installers + `.sha256` checksums to the GitHub Release.
+Pushing a version tag (for example `v2.2.0`) or manually triggering `.github/workflows/release.yml` builds all four platforms in parallel and attaches the installers + `.sha256` checksums to the GitHub Release.
 
 ---
 
